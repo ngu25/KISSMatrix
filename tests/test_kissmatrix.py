@@ -199,12 +199,16 @@ class TestKISSMatrixServerE2E(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(Exception):
                 await session.ws_connect(f"{self.base_url}/ws/studio", headers={"Origin": "https://evil.example"})
 
-            # 3. Phone WebSocket rejects bad/missing token
-            with self.assertRaises(Exception):
-                await session.ws_connect(f"{self.base_url}/ws?token=invalid")
+            # 3. Phone WebSocket rejects bad first-frame token (and ignores ?token= query string alone)
+            async with session.ws_connect(f"{self.base_url}/ws?token={token}") as ws_bad:
+                await ws_bad.send_str(json.dumps({"type": "auth", "token": "invalid"}))
+                close_frame = await ws_bad.receive()
+                self.assertEqual(close_frame.type, WSMsgType.CLOSE)
+                self.assertEqual(close_frame.data, 4003)
 
-            # 4. Phone WebSocket connects with valid token, pings, triggers allowlisted tile, rejects unknown tile
-            async with session.ws_connect(f"{self.base_url}/ws?token={token}") as ws:
+            # 4. Phone WebSocket connects cleanly via first-frame auth (no token in URL)
+            async with session.ws_connect(f"{self.base_url}/ws") as ws:
+                await ws.send_str(json.dumps({"type": "auth", "token": token}))
                 init_msg = json.loads(await ws.receive_str())
                 self.assertEqual(init_msg["type"], "init")
                 self.assertEqual(len(init_msg["config"]["pages"]), 3)
@@ -309,7 +313,8 @@ class TestKISSMatrixServerE2E(unittest.IsolatedAsyncioTestCase):
 
             # 6. Phone WebSocket rejects forged inline actions & malformed JSON without crashing
             token = self.srv.auth_store.token
-            async with session.ws_connect(f"{self.base_url}/ws?token={token}") as ws:
+            async with session.ws_connect(f"{self.base_url}/ws") as ws:
+                await ws.send_str(json.dumps({"type": "auth", "token": token}))
                 _init = json.loads(await ws.receive_str())
                 await ws.send_str("{broken json")
                 await ws.send_str(
@@ -328,12 +333,57 @@ class TestKISSMatrixServerE2E(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(reply["ok"])
                 self.assertEqual(reply["requestId"], "forged")
 
+    async def test_rate_limit_connection_cap_and_auth_throttling(self) -> None:
+        token = self.srv.auth_store.token
+        self.srv.max_phone_connections = 2
+        self.srv.trigger_burst_cap = 3.0
+        self.srv.trigger_rate_per_sec = 1.0
+
+        async with ClientSession() as session:
+            # 1. Connection cap: 2 allowed, 3rd gets 429 Too Many Requests
+            ws1 = await session.ws_connect(f"{self.base_url}/ws")
+            await ws1.send_str(json.dumps({"type": "auth", "token": token}))
+            _ = await ws1.receive_str()
+
+            ws2 = await session.ws_connect(f"{self.base_url}/ws")
+            await ws2.send_str(json.dumps({"type": "auth", "token": token}))
+            _ = await ws2.receive_str()
+
+            with self.assertRaises(Exception) as ctx:
+                await session.ws_connect(f"{self.base_url}/ws")
+            self.assertIn("429", str(ctx.exception))
+
+            # 2. Trigger burst rate limiting (burst cap = 3 -> 4th instant tap rate-limited)
+            for i in range(3):
+                await ws1.send_str(json.dumps({"type": "trigger", "requestId": f"ok_{i}", "pageId": "general", "tileId": "g4"}))
+                r = json.loads(await ws1.receive_str())
+                self.assertTrue(r["ok"])
+            await ws1.send_str(json.dumps({"type": "trigger", "requestId": "rl", "pageId": "general", "tileId": "g4"}))
+            rl_res = json.loads(await ws1.receive_str())
+            self.assertFalse(rl_res["ok"])
+            self.assertIn("Rate limit", rl_res["message"])
+
+            await ws1.close()
+            await ws2.close()
+
+            # 3. Repeated failed auth attempts trigger 429 IP lockout
+            for _ in range(8):
+                async with session.ws_connect(f"{self.base_url}/ws") as wbad:
+                    await wbad.send_str(json.dumps({"type": "auth", "token": "wrong"}))
+                    close_msg = await wbad.receive()
+                    self.assertEqual(close_msg.data, 4003)
+
+            with self.assertRaises(Exception) as ctx2:
+                await session.ws_connect(f"{self.base_url}/ws")
+            self.assertIn("429", str(ctx2.exception))
+
     async def test_fast_shutdown_with_active_websockets(self) -> None:
         import time
 
         token = self.srv.auth_store.token
         async with ClientSession() as session:
-            ws_phone = await session.ws_connect(f"{self.base_url}/ws?token={token}")
+            ws_phone = await session.ws_connect(f"{self.base_url}/ws")
+            await ws_phone.send_str(json.dumps({"type": "auth", "token": token}))
             ws_studio = await session.ws_connect(f"{self.base_url}/ws/studio")
             _ = await ws_phone.receive_str()
             _ = await ws_studio.receive_str()

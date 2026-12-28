@@ -5,6 +5,7 @@ __pycache__/
 auth.json
 config.json
 config.json.bak
+promo/
 .pytest_cache/
 .DS_Store
 Thumbs.db

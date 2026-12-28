@@ -16,22 +16,22 @@ Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix P
 
 **Requirements:** Python 3.10+ on your laptop (Windows primary; macOS/Linux supported) and any phone browser on the same Wi-Fi.
 
-### 1. Clone & One-Time Setup
+### 1. Clone & One-Shot Launch
 ```powershell
 git clone https://github.com/ngu25/KISSMatrix.git
 cd KISSMatrix
-.\setup.bat          # Windows
-# ./setup.sh         # macOS / Linux
+.\start.bat          # Windows (auto-sets up isolated .venv on first run)
+# ./start.sh         # macOS / Linux
 ```
 
-This creates a self-contained `.venv` with just **2 lightweight packages** (`aiohttp`, `segno`) — nothing installed globally and no `.exe` built.
+On first run, `start.bat` / `start.sh` automatically creates a self-contained `.venv` with just **2 lightweight packages** (`aiohttp`, `segno`) and launches immediately — nothing installed globally and no `.exe` built.
 
-### 2. Launch
-- **Windows:** Double-click **`start.bat`** (allow **Private networks** if Windows Firewall prompts).
-- **macOS:** Run `./start.sh` *(grant Terminal/Python **Accessibility** permission in System Settings → Privacy & Security for keystrokes)*.
-- **Linux:** Run `./start.sh` *(install `xdotool` for X11 hotkeys/media keys)*.
+### 2. Platform Notes & Pairing
+- **Windows:** Allow **Private networks** if Windows Firewall prompts on first run.
+- **macOS:** Grant Terminal/Python **Accessibility** permission in *System Settings → Privacy & Security* for keystrokes.
+- **Linux:** Install `xdotool` for X11 hotkeys/media keys.
 
-**KISSMatrix Studio** opens at `http://127.0.0.1:8765/studio`, displaying a scannable **QR code** in the **Pair Phone** card.
+**KISSMatrix Studio** opens at `http://127.0.0.1:8765/studio`, displaying a scannable **QR code** right below **Pages** in the **Pair Phone** card.
 
 ### 3. Scan & Tap (Android & iOS)
 1. Scan the QR code with your phone camera (on iOS, tap **Allow** if asked for Local Network access).
@@ -64,7 +64,9 @@ KISSMatrix controls your laptop keyboard, apps, and Git repos, so it is hardened
 - **Anti-CSRF, Anti-CSWSH & Anti-DNS-Rebinding:** Localhost admin endpoints verify `Host`, `Origin`, `Sec-Fetch-Site`, and a custom `X-KISSMatrix-Studio: 1` header so malicious websites open in your laptop browser cannot trigger actions or hijack `/ws/studio`.
 - **Allowlist-Only Remote Execution:** The phone can only trigger pre-configured `(pageId, tileId)` entries — it can never send raw commands, paths, or arbitrary keycodes. Laptop file paths and command details are stripped before syncing UI metadata to the phone.
 - **Zero Shell Injection:** Git workflows invoke `git` with `shell=False` and literal OS argv (`["git", "commit", "-m", msg]`), never `cmd /C` or `/bin/sh` interpolation.
-- **QR-Paired CSPRNG Token + One-Click Rotation:** A random 192-bit token (`auth.json`) is checked with constant-time `hmac.compare_digest`. Rotating it in Studio immediately disconnects all paired phones.
+- **First-Frame WebSocket Auth & Constant-Time Token Check:** A random 192-bit token (`auth.json`) is sent in the first WebSocket frame (never in `/ws` URL query strings), verified with `hmac.compare_digest`, and revocable in one click from Studio.
+- **Connection Cap & Rate Limiting (Anti-DoS):** Caps concurrent phone WebSockets (`max 8`), throttles repeated failed auth attempts per IP (`429` cooldown), and token-bucket rate-limits incoming taps (`15/s`, burst `20`).
+- **CSP & Anti-Clickjacking Headers:** Enforces `Content-Security-Policy` (`frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`.
 - **Hold-to-Confirm & Strict Input Validation:** Destructive tiles (*Close App*, *Commit & Push*, *Lock PC*) support a 0.55 s press-and-hold guard; uploaded icons are restricted to raster base64 (`png`/`webp`/`jpeg`) and colors to strict `#hex`.
 - **Secrets & Personal Layouts Git-Ignored:** `.gitignore` excludes `auth.json`, `config.json`, and `.venv/` so your tokens, custom icons, and local repo paths are never accidentally pushed.
 - **Untrusted / Public Wi-Fi Note:** Local LAN WebSockets run over plaintext `ws://` (great for trusted home Wi-Fi). On public/office Wi-Fi, select your **Tailscale** interface in Studio (WireGuard-encrypted) or use **Android USB `adb reverse`** (`127.0.0.1`).

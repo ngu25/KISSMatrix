@@ -900,20 +900,12 @@
         hidePairOverlay();
         setConnStatus('');
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(state.token)}`);
+        // Authenticate via first WebSocket message instead of URL query string
+        const ws = new WebSocket(`${proto}//${location.host}/ws`);
         state.ws = ws;
 
         ws.addEventListener('open', () => {
-          setConnStatus('online');
-          state.reconnectDelay = 800;
-          clearInterval(state.pingTimer);
-          const sendPing = () => {
-            if (ws.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ type: 'ping', ts: performance.now() }));
-            }
-          };
-          sendPing();
-          state.pingTimer = setInterval(sendPing, 4000);
+          ws.send(JSON.stringify({ type: 'auth', token: state.token }));
         });
 
         ws.addEventListener('message', (ev) => {
@@ -927,6 +919,16 @@
           }
 
           if (msg.type === 'init') {
+            setConnStatus('online');
+            state.reconnectDelay = 800;
+            clearInterval(state.pingTimer);
+            const sendPing = () => {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ping', ts: performance.now() }));
+              }
+            };
+            sendPing();
+            state.pingTimer = setInterval(sendPing, 4000);
             state.config = msg.config;
             state.activeProcess = msg.activeProcess || '';
             el.appPill.textContent = state.activeProcess || 'Ready';
@@ -972,15 +974,19 @@
         ws.addEventListener('close', (ev) => {
           clearInterval(state.pingTimer);
           setConnStatus('offline');
-          if (ev.code === 4001) {
+          if (ev.code === 4001 || ev.code === 4003) {
             writeStoredToken('');
             state.token = '';
-            showPairOverlay('Pairing token was rotated on your laptop. Scan the new QR code in <strong>KISSMatrix Studio</strong>.');
+            showPairOverlay(
+              ev.code === 4001
+                ? 'Pairing token was rotated on your laptop. Scan the new QR code in <strong>KISSMatrix Studio</strong>.'
+                : 'Invalid pairing token. Scan the QR code in <strong>KISSMatrix Studio</strong> to pair.'
+            );
             return;
           }
           // If server rejected handshake before open, token may be invalid
           if (!state.config) {
-            showPairOverlay('Could not authenticate with laptop. Scan the QR code in <strong>KISSMatrix Studio</strong> to pair.');
+            showPairOverlay('Could not connect to laptop. Scan the QR code in <strong>KISSMatrix Studio</strong> to pair.');
           }
           setTimeout(() => {
             state.reconnectDelay = Math.min(5000, state.reconnectDelay * 1.4);

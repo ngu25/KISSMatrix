@@ -37,4 +37,4 @@ if %errorlevel% neq 0 (
 
 echo.
 echo [OK] Setup complete! Double-click start.bat to launch KISSMatrix.
-pause
+if /I not "%~1"=="--no-pause" pause

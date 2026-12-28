@@ -26,6 +26,13 @@ from app.config import AuthStore, ConfigStore, default_config, sanitize_config_f
 LOOPBACK_ADDRS = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
+MAX_PHONE_CONNECTIONS = 8
+AUTH_HANDSHAKE_TIMEOUT_SEC = 3.0
+AUTH_FAIL_WINDOW_SEC = 60.0
+AUTH_MAX_FAILURES = 8
+TRIGGER_RATE_PER_SEC = 15.0
+TRIGGER_BURST_CAP = 20.0
+
 SECURITY_CSP = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline'; "
@@ -158,6 +165,29 @@ class KISSMatrixServer:
         self.hostname: str = socket.gethostname()
         self._watcher_task: asyncio.Task[None] | None = None
         self._asset_cache: dict[str, tuple[float, str]] = {}
+        self._auth_failures: dict[str, deque[float]] = {}
+        self.max_phone_connections: int = MAX_PHONE_CONNECTIONS
+        self.trigger_rate_per_sec: float = TRIGGER_RATE_PER_SEC
+        self.trigger_burst_cap: float = TRIGGER_BURST_CAP
+
+    def _is_ip_auth_throttled(self, ip: str) -> bool:
+        now = time.monotonic()
+        q = self._auth_failures.get(ip)
+        if not q:
+            return False
+        while q and (now - q[0]) > AUTH_FAIL_WINDOW_SEC:
+            q.popleft()
+        return len(q) >= AUTH_MAX_FAILURES
+
+    def _record_auth_failure(self, ip: str) -> None:
+        now = time.monotonic()
+        q = self._auth_failures.setdefault(ip, deque())
+        while q and (now - q[0]) > AUTH_FAIL_WINDOW_SEC:
+            q.popleft()
+        q.append(now)
+
+    def _clear_auth_failures(self, ip: str) -> None:
+        self._auth_failures.pop(ip, None)
 
     def build_app(self) -> web.Application:
         app = web.Application(
@@ -504,24 +534,55 @@ class KISSMatrixServer:
         return ws
 
     async def handle_phone_ws(self, request: web.Request) -> web.WebSocketResponse:
-        token = request.query.get("token") or request.headers.get("X-KISSMatrix-Token")
-        if not self.auth_store.verify(token):
-            raise web.HTTPUnauthorized(
-                text=json.dumps({"error": "Invalid or missing pairing token"}),
+        peer = _peer_ip(request)
+        if self._is_ip_auth_throttled(peer):
+            raise web.HTTPTooManyRequests(
+                text=json.dumps({"error": "Too many failed pairing attempts. Try again in 60 seconds."}),
+                content_type="application/json",
+            )
+
+        if len(self.phone_sockets) >= self.max_phone_connections:
+            raise web.HTTPTooManyRequests(
+                text=json.dumps({"error": "Maximum concurrent phone connections reached."}),
                 content_type="application/json",
             )
 
         _set_tcp_nodelay(request)
         ws = web.WebSocketResponse(heartbeat=20.0, max_msg_size=64 * 1024)
         await ws.prepare(request)
-        peer = _peer_ip(request)
+
+        # Authenticate via X-KISSMatrix-Token header OR first WebSocket auth frame (never URL query string)
+        header_token = request.headers.get("X-KISSMatrix-Token")
+        authenticated = False
+        if header_token is not None:
+            authenticated = self.auth_store.verify(header_token)
+        else:
+            try:
+                first_msg = await asyncio.wait_for(ws.receive(), timeout=AUTH_HANDSHAKE_TIMEOUT_SEC)
+                if first_msg.type == WSMsgType.TEXT:
+                    auth_payload = json.loads(first_msg.data)
+                    if isinstance(auth_payload, dict) and auth_payload.get("type") == "auth":
+                        authenticated = self.auth_store.verify(str(auth_payload.get("token") or ""))
+            except (asyncio.TimeoutError, json.JSONDecodeError, Exception):
+                authenticated = False
+
+        if not authenticated:
+            self._record_auth_failure(peer)
+            await ws.close(code=4003, message=b"Authentication failed")
+            return ws
+
+        self._clear_auth_failures(peer)
         self.phone_sockets.add(ws)
         await self._broadcast_studio_status()
+
+        # Token-bucket rate limiter per connected phone
+        tokens = self.trigger_burst_cap
+        last_refill = time.monotonic()
 
         try:
             matched_page = (
                 self.config_store.match_page_for_process(self.active_process)
-                if self.config_store.data.get("settings", {}).get("autoSwitch", True)
+                if self.config_store.data.get("settings", {}).get("autoSwitch", False)
                 else None
             )
             await ws.send_str(
@@ -554,6 +615,25 @@ class KISSMatrixServer:
                     req_id = str(data.get("requestId") or "")[:40]
                     page_id = str(data.get("pageId") or "")
                     tile_id = str(data.get("tileId") or "")
+
+                    now = time.monotonic()
+                    tokens = min(self.trigger_burst_cap, tokens + (now - last_refill) * self.trigger_rate_per_sec)
+                    last_refill = now
+                    if tokens < 1.0:
+                        await ws.send_str(
+                            json.dumps(
+                                {
+                                    "type": "result",
+                                    "requestId": req_id,
+                                    "tileId": tile_id,
+                                    "ok": False,
+                                    "message": "Rate limit exceeded — slow down taps",
+                                }
+                            )
+                        )
+                        continue
+                    tokens -= 1.0
+
                     prompt_val = data.get("prompt")
                     if prompt_val is not None:
                         prompt_val = str(prompt_val)[:240]
