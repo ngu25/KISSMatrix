@@ -160,14 +160,14 @@
     }
 
     /* Pages List */
-    .page-list { display: flex; flex-direction: column; gap: 6px; }
+    .page-list { display: flex; flex-direction: column; gap: 5px; }
     .page-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 11px;
-      border-radius: 11px;
+      padding: 7px 10px;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: var(--panel-2);
       cursor: pointer;
@@ -177,33 +177,92 @@
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.11);
     }
-    .page-item-name { font-size: 0.88rem; font-weight: 650; }
-    .page-item-apps { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .page-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .page-item-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #10141d;
+      border: 1px solid #242d3d;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .page-item.active .page-item-icon {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .page-item-icon svg { width: 14px; height: 14px; }
+    .page-item-name { font-size: 0.85rem; font-weight: 650; }
+    .page-item-apps { font-size: 0.7rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px; }
 
-    /* Pair Card */
+    /* Pair Card (compact, low-glare, collapsible) */
+    .pair-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .pair-body.collapsed { display: none; }
+    .pair-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .qr-box {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 12px;
+      background: #e6ebf2;
+      border-radius: 11px;
+      padding: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 232px;
-      height: 232px;
-      margin: 0 auto;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      width: 122px;
+      height: 122px;
+      flex-shrink: 0;
+      cursor: zoom-in;
+      transition: width 0.16s ease, height 0.16s ease, background 0.15s ease;
     }
+    .qr-box:hover { background: #f8fafc; }
+    .qr-box.zoomed {
+      width: 214px;
+      height: 214px;
+      background: #ffffff;
+      cursor: zoom-out;
+      margin: 0 auto;
+    }
+    .pair-row.zoomed { flex-direction: column; }
     .qr-box svg { width: 100%; height: 100%; display: block; }
+    .pair-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .pair-row.zoomed .pair-btns {
+      flex-direction: row;
+      width: 100%;
+    }
+    .pair-btns .btn { width: 100%; text-align: center; }
 
     .mono-url {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.72rem;
-      color: #cbd5e1;
+      font-size: 0.69rem;
+      color: #94a3b8;
       background: #0c0f15;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 9px;
-      word-break: break-all;
+      border-radius: 8px;
+      padding: 5px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Center 3x3 Hardware Preview */
@@ -486,25 +545,29 @@
   <main class="workspace">
     <!-- Left Column: Pairing + Pages + Global Settings -->
     <div class="col">
-      <section class="card">
+      <section class="card" style="padding:12px 14px;gap:9px;">
         <div class="card-head">
           <h2 class="card-title">Pair Phone</h2>
-          <button class="btn sm danger" id="rotateTokenBtn" title="Revoke existing phones and issue new QR">Rotate Token</button>
+          <div style="display:flex;gap:5px;">
+            <button class="btn sm" id="toggleQrBtn" title="Hide or show pairing QR">Hide</button>
+            <button class="btn sm danger" id="rotateTokenBtn" title="Revoke existing phones and issue new QR">Rotate</button>
+          </div>
         </div>
-        <div class="qr-box" id="qrBox"></div>
-        <div class="field">
-          <label for="ifaceSelect">Network Interface</label>
-          <select id="ifaceSelect"></select>
-        </div>
-        <div class="mono-url" id="pairUrlBox"></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy URL</button>
-          <button class="btn sm" id="copyTokenBtn" title="Useful when pairing iOS Add-to-Home-Screen PWA">Copy Token</button>
-          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview</a>
+        <div class="pair-body" id="pairBody">
+          <div class="pair-row" id="pairRow">
+            <div class="qr-box" id="qrBox" title="Click to zoom QR code"></div>
+            <div class="pair-btns">
+              <button class="btn sm" id="copyUrlBtn">Copy URL</button>
+              <button class="btn sm" id="copyTokenBtn" title="Useful for iOS Add-to-Home-Screen PWA">Copy Token</button>
+              <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;">Preview</a>
+            </div>
+          </div>
+          <select id="ifaceSelect" aria-label="Network Interface" style="padding:6px 8px;font-size:0.78rem;"></select>
+          <div class="mono-url" id="pairUrlBox"></div>
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" style="padding:12px 14px;gap:10px;">
         <div class="card-head">
           <h2 class="card-title">Pages</h2>
           <button class="btn sm" id="addPageBtn">+ Add Page</button>
@@ -673,6 +736,9 @@
         matchAppsInput: document.getElementById('matchAppsInput'),
         recentAppsChips: document.getElementById('recentAppsChips'),
         qrBox: document.getElementById('qrBox'),
+        pairBody: document.getElementById('pairBody'),
+        pairRow: document.getElementById('pairRow'),
+        toggleQrBtn: document.getElementById('toggleQrBtn'),
         ifaceSelect: document.getElementById('ifaceSelect'),
         pairUrlBox: document.getElementById('pairUrlBox'),
         copyUrlBtn: document.getElementById('copyUrlBtn'),
@@ -722,6 +788,7 @@
         if (!state.pairing) return;
         el.qrBox.innerHTML = state.pairing.qrSvg;
         el.pairUrlBox.textContent = state.pairing.url;
+        el.pairUrlBox.title = state.pairing.url;
         el.openLocalPadLink.href = `http://127.0.0.1:${state.pairing.port}/?token=${encodeURIComponent(state.pairing.token)}`;
 
         el.ifaceSelect.innerHTML = '';
@@ -762,13 +829,18 @@
 
       function renderPagesList() {
         el.pageList.innerHTML = '';
+        const pageIcons = ['layers', 'code', 'music', 'sliders', 'home'];
         state.config.pages.forEach((p, idx) => {
           const item = document.createElement('div');
           item.className = 'page-item' + (idx === state.pageIndex ? ' active' : '');
+          const iconName = pageIcons[idx % pageIcons.length];
           item.innerHTML = `
-            <div>
-              <div class="page-item-name">${escapeHtml(p.name)}</div>
-              <div class="page-item-apps">${p.matchApps.length ? 'Auto: ' + escapeHtml(p.matchApps.join(', ')) : 'Default / Manual'}</div>
+            <div class="page-item-left">
+              <span class="page-item-icon">${renderSvgIcon(iconName, 'currentColor')}</span>
+              <div style="min-width:0;">
+                <div class="page-item-name">${escapeHtml(p.name)}</div>
+                <div class="page-item-apps">${p.matchApps.length ? 'Auto: ' + escapeHtml(p.matchApps.join(', ')) : 'Manual swipe'}</div>
+              </div>
             </div>
             <span class="badge">#${idx + 1}</span>
           `;
@@ -1420,6 +1492,16 @@
           renderAll();
           showToast('Reset to starter deck', 'ok');
         }
+      });
+
+      el.toggleQrBtn.addEventListener('click', () => {
+        const collapsed = el.pairBody.classList.toggle('collapsed');
+        el.toggleQrBtn.textContent = collapsed ? 'Show QR' : 'Hide';
+      });
+
+      el.qrBox.addEventListener('click', () => {
+        el.qrBox.classList.toggle('zoomed');
+        el.pairRow.classList.toggle('zoomed');
       });
 
       el.ifaceSelect.addEventListener('change', async () => {
