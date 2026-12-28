@@ -1,6 +1,7 @@
 # KISSMatrix
 
-> **K**eep **I**t **S**uper **S**imple — **Turn any smartphone into a fast, wireless 3×3 tactile macro keypad for your laptop. Zero phone app install, zero `.exe` build, 1-click launch.**
+**Turn any smartphone into a fast, wireless 3×3 tactile macro keypad for your computer.**
+*KISS = **K**eep **I**t **S**uper **S**imple — zero phone app install, zero `.exe` build, 1-click launch.*
 
 ```text
 Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix Python Server (Laptop)
