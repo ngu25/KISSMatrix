@@ -112,8 +112,8 @@
     .workspace {
       display: grid;
       grid-template-columns: 290px minmax(360px, 1fr) 390px;
-      gap: 16px;
-      padding: 16px 20px 28px;
+      gap: 14px;
+      padding: 12px 20px 24px;
       max-width: 1520px;
       margin: 0 auto;
       align-items: start;
@@ -156,8 +156,17 @@
     .col {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
+
+    .page-settings-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .page-settings-drawer.open { display: flex; }
 
     /* Pages List */
     .page-list { display: flex; flex-direction: column; gap: 5px; }
@@ -223,8 +232,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 122px;
-      height: 122px;
+      width: 116px;
+      height: 116px;
       flex-shrink: 0;
       cursor: zoom-in;
       transition: width 0.16s ease, height 0.16s ease, background 0.15s ease;
@@ -543,8 +552,36 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Column: Pairing + Pages + Global Settings -->
+    <!-- Left Column: Pages + Compact Pairing + Global Settings (fits in initial viewport) -->
     <div class="col">
+      <section class="card" style="padding:12px 14px;gap:9px;">
+        <div class="card-head">
+          <h2 class="card-title">Pages</h2>
+          <div style="display:flex;gap:5px;">
+            <button class="btn sm" id="togglePageEditBtn" title="Rename page, set auto-switch apps, or delete page">Edit</button>
+            <button class="btn sm" id="addPageBtn">+ Add</button>
+          </div>
+        </div>
+        <div class="page-list" id="pageList"></div>
+
+        <div class="page-settings-drawer" id="pageSettingsDrawer">
+          <div class="field">
+            <label for="pageNameInput">Selected Page Name</label>
+            <input type="text" id="pageNameInput" maxlength="40">
+          </div>
+
+          <div class="field">
+            <label for="matchAppsInput">Auto-Switch Apps (comma-separated .exe)</label>
+            <input type="text" id="matchAppsInput" placeholder="e.g. Code.exe, chrome.exe">
+            <div class="chip-row" id="recentAppsChips"></div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn sm danger" id="deletePageBtn">Delete Page</button>
+          </div>
+        </div>
+      </section>
+
       <section class="card" style="padding:12px 14px;gap:9px;">
         <div class="card-head">
           <h2 class="card-title">Pair Phone</h2>
@@ -564,29 +601,6 @@
           </div>
           <select id="ifaceSelect" aria-label="Network Interface" style="padding:6px 8px;font-size:0.78rem;"></select>
           <div class="mono-url" id="pairUrlBox"></div>
-        </div>
-      </section>
-
-      <section class="card" style="padding:12px 14px;gap:10px;">
-        <div class="card-head">
-          <h2 class="card-title">Pages</h2>
-          <button class="btn sm" id="addPageBtn">+ Add Page</button>
-        </div>
-        <div class="page-list" id="pageList"></div>
-
-        <div class="field">
-          <label for="pageNameInput">Selected Page Name</label>
-          <input type="text" id="pageNameInput" maxlength="40">
-        </div>
-
-        <div class="field">
-          <label for="matchAppsInput">Auto-Switch Apps (comma-separated .exe)</label>
-          <input type="text" id="matchAppsInput" placeholder="e.g. Code.exe, chrome.exe">
-          <div class="chip-row" id="recentAppsChips"></div>
-        </div>
-
-        <div style="display:flex;justify-content:flex-end;">
-          <button class="btn sm danger" id="deletePageBtn">Delete Page</button>
         </div>
       </section>
 
@@ -731,6 +745,8 @@
         saveBtn: document.getElementById('saveBtn'),
         pageList: document.getElementById('pageList'),
         addPageBtn: document.getElementById('addPageBtn'),
+        togglePageEditBtn: document.getElementById('togglePageEditBtn'),
+        pageSettingsDrawer: document.getElementById('pageSettingsDrawer'),
         deletePageBtn: document.getElementById('deletePageBtn'),
         pageNameInput: document.getElementById('pageNameInput'),
         matchAppsInput: document.getElementById('matchAppsInput'),
@@ -1492,6 +1508,11 @@
           renderAll();
           showToast('Reset to starter deck', 'ok');
         }
+      });
+
+      el.togglePageEditBtn.addEventListener('click', () => {
+        const isOpen = el.pageSettingsDrawer.classList.toggle('open');
+        el.togglePageEditBtn.textContent = isOpen ? 'Done' : 'Edit';
       });
 
       el.toggleQrBtn.addEventListener('click', () => {
