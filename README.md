@@ -71,17 +71,73 @@ KISSMatrix controls your laptop keyboard, apps, and Git repos, so it is hardened
 
 ---
 
-## Quick Troubleshooting
+## FAQ & Common Issues
 
-- **Phone can't reach laptop on office/router Wi-Fi (AP/band isolation):** Put phone and laptop on the same Wi-Fi band, select your **Tailscale** IP in Studio's *Network Interface* dropdown, or use Android USB:
-  ```powershell
-  adb reverse tcp:8765 tcp:8765
-  ```
-  Then pick `USB adb reverse (127.0.0.1)` in Studio and open the URL on your phone.
-- **Custom port or headless start:**
-  ```powershell
-  .\.venv\Scripts\python.exe kissmatrix.py --port 9000 --no-open
-  ```
+<details>
+<summary><strong>Phone scans the QR code, but nothing loads / page times out</strong></summary>
+
+1. **Same Wi-Fi band / AP isolation:** Some home and office routers isolate 2.4 GHz from 5 GHz clients or block device-to-device traffic. Connect both devices to the same Wi-Fi band, or switch Studio's **Network Interface** dropdown to your **Tailscale** IP or phone hotspot.
+2. **Wrong network adapter selected:** If you run WSL, Docker, or a VPN, pick your actual Wi-Fi IP in Studio's **Pair Phone → Network Interface** dropdown — the QR updates live.
+3. **Windows Firewall:** Allow Python on **Private** (or **Public**, if your Wi-Fi is marked Public) networks when prompted, or run in an elevated PowerShell:
+   ```powershell
+   New-NetFirewallRule -DisplayName "KISSMatrix" -Direction Inbound -Protocol TCP -LocalPort 8765 -Action Allow
+   ```
+4. **Android USB zero-Wi-Fi fallback:**
+   ```powershell
+   adb reverse tcp:8765 tcp:8765
+   ```
+   Then select `USB adb reverse (127.0.0.1)` in Studio and open the URL on your phone.
+
+</details>
+
+<details>
+<summary><strong>Does it work on iPhone / iPad (iOS)?</strong></summary>
+
+Yes — QR pairing, WebSockets, hold-to-confirm, swipe + lock, and live sync all work in Safari. A few iOS notes:
+- Tap **Allow** if iOS asks for *Local Network* access.
+- For fullscreen mode, use **Share → Add to Home Screen** (iPhone Safari disables the in-tab fullscreen button).
+- iOS separates `localStorage` between Safari and Home-Screen PWAs — on first PWA launch, click **Copy Token** in Studio and paste it once; it stays saved afterward.
+- Safari/WebKit does not support `navigator.vibrate` (haptics), and Wake Lock requires HTTPS/localhost, so visual press feedback is used instead.
+
+</details>
+
+<details>
+<summary><strong>macOS or Linux hotkeys aren't triggering</strong></summary>
+
+- **macOS:** Grant Terminal/Python permission under **System Settings → Privacy & Security → Accessibility**, then restart `./start.sh`.
+- **Linux (X11):** Install `xdotool` (e.g. `sudo apt install xdotool`). On pure Wayland sessions, `xdotool` only controls XWayland windows.
+
+</details>
+
+<details>
+<summary><strong>The Hotkey Recorder didn't capture an OS shortcut (like <code>Win+H</code> or <code>Alt+Tab</code>)</strong></summary>
+
+The OS intercepts system-reserved shortcuts before the browser sees them. Type the combo directly into the **Key Combination** text field in Studio instead (e.g. `win+h`, `alt+tab`, `win+shift+s`) and click **Save & Push**.
+
+</details>
+
+<details>
+<summary><strong>How do I update KISSMatrix without losing my custom keys?</strong></summary>
+
+Just run `git pull` and restart `start.bat` / `./start.sh`. Your personal `config.json` and `auth.json` are git-ignored, so pulling updates will never overwrite your custom pages or icons.
+
+</details>
+
+<details>
+<summary><strong>Is KISSMatrix safe to use on office or public Wi-Fi?</strong></summary>
+
+Studio (`/studio`) is locked strictly to `127.0.0.1` with CSRF/Origin/Host checks, and the phone can only trigger allowlisted tile IDs. However, local LAN WebSockets run over plaintext `ws://` — on untrusted/public Wi-Fi, use **Tailscale** (WireGuard-encrypted) or **Android USB `adb reverse`** (`127.0.0.1`), and click **Rotate Token** in Studio anytime to revoke paired devices.
+
+</details>
+
+<details>
+<summary><strong>How do I run on a custom port or without opening the browser?</strong></summary>
+
+```powershell
+.\.venv\Scripts\python.exe kissmatrix.py --port 9000 --no-open
+```
+
+</details>
 
 ---
 
