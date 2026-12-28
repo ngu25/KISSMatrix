@@ -1,4 +1,9 @@
-# AGENTS.md — KISSMatrix Guide for Coding Agents
+---
+trigger: always_on
+description: KISSMatrix architecture map, non-negotiable KISS & security invariants, cross-platform rules, and test commands.
+---
+
+# KISSMatrix Project Rules
 
 KISSMatrix (**K**eep **I**t **S**uper **S**imple) turns any smartphone browser (PWA) into a wireless 3×3 tactile shortcut keypad for a Windows/macOS/Linux computer via a lightweight local Python server.
 
@@ -6,16 +11,13 @@ KISSMatrix (**K**eep **I**t **S**uper **S**imple) turns any smartphone browser (
 
 - `kissmatrix.py` — CLI entry point (`--host`, `--port`, `--no-open`, `--dry-run`, `--data-dir`), signal handling, graceful `<1 ms` shutdown.
 - `app/server.py` — `aiohttp` HTTP + WebSocket server, strict loopback admin guard, first-frame WS auth, connection caps & rate limiter, `TCP_NODELAY`, security headers, mtime-cached static assets, idle-aware active-window watcher.
-- `app/config.py` — Config schema, starter 3-page defaults, atomic JSON persistence (`config.json`), 192-bit CSPRNG token auth (`auth.json`), pad config sanitizer.
-- `app/actions.py` — Allowlist-only action dispatcher (10 action types: `hotkey`, `macro`, `media`, `launch_app`, `close_app`, `git_workflow`, `shell`, `snippet`, `open_url`, `switch_page`).
+- `app/config.py` — Config schema, OS-agnostic starter 3-page defaults, atomic JSON persistence (`config.json`), 192-bit CSPRNG token auth (`auth.json`), pad config sanitizer.
+- `app/actions.py` — Allowlist-only action dispatcher (10 action types: `hotkey`, `macro`, `media`, `launch_app` with cross-OS `terminal`/`camera` aliases, `close_app`, `git_workflow`, `shell`, `snippet`, `open_url`, `switch_page`).
 - `app/os_hid.py` — Native Win32 `ctypes` HID (`SendInput`, `LockWorkStation`, `WM_CLOSE`, `HWND`-cached foreground process) + macOS (`osascript`) and Linux (`xdotool`) adapters.
 - `app/net.py` — TTL-cached LAN interface discovery & crisp `viewBox` SVG QR generator (`segno`).
-- `web/` — Zero-build vanilla HTML/CSS/JS UIs:
-  - `pad.html` — Phone 3×3 tactile PWA keypad (manual swipe + Page Lock, `pointerdown` fast-fire when locked, hold-to-confirm ring, quick-prompt sheet).
-  - `studio.html` — Localhost-only Web Editor (above-the-fold Pages + compact Pair Phone QR card, drag-swap tiles, hotkey recorder, SVG/Emoji/Image icons, live audit log).
-  - `icons.js`, `manifest.json` — Shared SVG icon library and PWA manifest.
+- `web/` — Zero-build vanilla HTML/CSS/JS UIs (`pad.html`, `studio.html`, `icons.js`, `manifest.json`).
 - `setup.bat` / `start.bat` / `setup.sh` / `start.sh` — One-shot clone-and-launch scripts creating an isolated `.venv/`.
-- `tests/test_kissmatrix.py` — Automated unit, E2E, performance, and security test suite (also run in `.github/workflows/ci.yml` on Windows, Ubuntu, and macOS).
+- `tests/test_kissmatrix.py` — Unit, E2E, performance, and security tests (run in `.github/workflows/ci.yml` on Windows, Ubuntu, and macOS).
 
 ## Non-Negotiable Invariants
 
@@ -40,4 +42,4 @@ KISSMatrix (**K**eep **I**t **S**uper **S**imple) turns any smartphone browser (
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-For JS edits in `web/icons.js`, `web/pad.html`, or `web/studio.html`, verify syntax cleanly (e.g., `node --check`) before committing.
+Verify JS syntax (e.g., `node --check`) after editing `web/icons.js`, `web/pad.html`, or `web/studio.html`.
