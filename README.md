@@ -15,7 +15,7 @@ Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix P
 
 ## Quick Start (30 Seconds)
 
-**Requirements:** Python 3.10+ on your laptop (Windows primary; macOS/Linux supported) and any phone browser on the same Wi-Fi.
+**Requirements:** Windows, macOS, or Linux computer *(auto-bootstraps isolated Python 3.12 via `uv` if Python 3.10+ isn't installed)* and any phone browser on the same Wi-Fi.
 
 ### 1. Clone & One-Shot Launch
 ```powershell
