@@ -20,21 +20,22 @@ Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix P
 ```powershell
 git clone https://github.com/ngu25/KISSMatrix.git
 cd KISSMatrix
-.\setup.bat
+.\setup.bat          # Windows
+# ./setup.sh         # macOS / Linux
 ```
-*(macOS / Linux: `./setup.sh`)*
 
-This creates a self-contained `.venv` with just **2 lightweight packages** (`aiohttp`, `segno`) — nothing installed globally and no unsigned `.exe` built.
+This creates a self-contained `.venv` with just **2 lightweight packages** (`aiohttp`, `segno`) — nothing installed globally and no `.exe` built.
 
 ### 2. Launch
-Double-click **`start.bat`** *(macOS / Linux: `./start.sh`)*.
-- Allow **Private networks** if Windows Firewall prompts on first run.
-- **KISSMatrix Studio** opens in your laptop browser at `http://127.0.0.1:8765/studio`.
-- A scannable **QR code** is displayed inside Studio's **Pair Phone** card.
+- **Windows:** Double-click **`start.bat`** (allow **Private networks** if Windows Firewall prompts).
+- **macOS:** Run `./start.sh` *(grant Terminal/Python **Accessibility** permission in System Settings → Privacy & Security for keystrokes)*.
+- **Linux:** Run `./start.sh` *(install `xdotool` for X11 hotkeys/media keys)*.
 
-### 3. Scan & Tap
-1. Scan the QR code with your phone camera.
-2. *(Recommended)* Tap **Add to Home Screen** (Chrome `⋮` or Safari Share) for a fullscreen, address-bar-free keypad with Screen Wake Lock.
+**KISSMatrix Studio** opens at `http://127.0.0.1:8765/studio`, displaying a scannable **QR code** in the **Pair Phone** card.
+
+### 3. Scan & Tap (Android & iOS)
+1. Scan the QR code with your phone camera (on iOS, tap **Allow** if asked for Local Network access).
+2. *(Recommended)* Tap **Add to Home Screen** (Chrome `⋮` on Android, or Share → *Add to Home Screen* in Safari on iOS) for a fullscreen, address-bar-free keypad. *(On iOS, paste the token once using Studio's **Copy Token** button on first PWA launch.)*
 
 > **Updating later:** Just `git pull` and run `start.bat` — no recompiling or reinstalling.
 

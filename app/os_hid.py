@@ -307,12 +307,28 @@ def send_hotkey(keys: list[str]) -> None:
         mods = [mod_map[k] for k in cleaned[:-1] if k in mod_map]
         main_key = cleaned[-1]
         using_clause = f" using {{{', '.join(mods)}}}" if mods else ""
-        script = f'tell application "System Events" to keystroke "{main_key}"{using_clause}'
+        key_codes = {
+            "enter": 36, "return": 36, "tab": 48, "space": 49, "backspace": 51, "esc": 53,
+            "escape": 53, "left": 123, "right": 124, "down": 125, "up": 126, "delete": 117,
+        }
+        if main_key in key_codes:
+            script = f'tell application "System Events" to key code {key_codes[main_key]}{using_clause}'
+        else:
+            safe_k = main_key.replace("\\", "\\\\").replace('"', '\\"')
+            script = f'tell application "System Events" to keystroke "{safe_k}"{using_clause}'
         subprocess.run(["osascript", "-e", script], check=True, timeout=5)
         return
 
     if shutil.which("xdotool"):
-        xd_map = {"ctrl": "ctrl", "shift": "shift", "alt": "alt", "win": "super", "enter": "Return", "esc": "Escape"}
+        xd_map = {
+            "ctrl": "ctrl", "shift": "shift", "alt": "alt", "win": "super",
+            "enter": "Return", "return": "Return", "esc": "Escape", "escape": "Escape",
+            "backspace": "BackSpace", "delete": "Delete", "space": "space", "tab": "Tab",
+            "up": "Up", "down": "Down", "left": "Left", "right": "Right",
+            "vol_up": "XF86AudioRaiseVolume", "vol_down": "XF86AudioLowerVolume",
+            "vol_mute": "XF86AudioMute", "media_play_pause": "XF86AudioPlay",
+            "media_next": "XF86AudioNext", "media_prev": "XF86AudioPrev", "media_stop": "XF86AudioStop",
+        }
         combo = "+".join(xd_map.get(k, k) for k in cleaned)
         subprocess.run(["xdotool", "key", "--clearmodifiers", combo], check=True, timeout=5)
         return
@@ -394,6 +410,16 @@ def send_media(command: str) -> str:
     }
     if cmd not in vk_lookup:
         raise ValueError(f"Unknown media command: '{command}'")
+
+    if IS_MACOS:
+        mac_audio = {
+            "vol_up": "set volume output volume ((output volume of (get volume settings)) + 6)",
+            "vol_down": "set volume output volume ((output volume of (get volume settings)) - 6)",
+            "mute": "set volume output muted (not (output muted of (get volume settings)))",
+        }
+        if cmd in mac_audio:
+            subprocess.run(["osascript", "-e", mac_audio[cmd]], check=True, timeout=5)
+            return vk_lookup[cmd][1]
 
     key_name, label = vk_lookup[cmd]
     send_hotkey([key_name])
@@ -493,5 +519,17 @@ def get_foreground_app() -> tuple[str, str]:
             return r.stdout.strip(), ""
         except Exception:
             return "", ""
+
+    if shutil.which("xdotool"):
+        try:
+            pid_r = subprocess.run(["xdotool", "getwindowfocus", "getwindowpid"], capture_output=True, text=True, timeout=1.0)
+            pid = pid_r.stdout.strip()
+            if pid.isdigit():
+                from pathlib import Path
+                comm = Path(f"/proc/{pid}/comm")
+                if comm.is_file():
+                    return comm.read_text(encoding="utf-8", errors="ignore").strip(), ""
+        except Exception:
+            pass
 
     return "", ""

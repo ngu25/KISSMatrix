@@ -520,9 +520,10 @@
           <select id="ifaceSelect"></select>
         </div>
         <div class="mono-url" id="pairUrlBox"></div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy Pair URL</button>
-          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview Pad</a>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy URL</button>
+          <button class="btn sm" id="copyTokenBtn" title="Useful when pairing iOS Add-to-Home-Screen PWA">Copy Token</button>
+          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview</a>
         </div>
       </section>
 
@@ -675,6 +676,7 @@
         ifaceSelect: document.getElementById('ifaceSelect'),
         pairUrlBox: document.getElementById('pairUrlBox'),
         copyUrlBtn: document.getElementById('copyUrlBtn'),
+        copyTokenBtn: document.getElementById('copyTokenBtn'),
         openLocalPadLink: document.getElementById('openLocalPadLink'),
         rotateTokenBtn: document.getElementById('rotateTokenBtn'),
         autoSwitchToggle: document.getElementById('autoSwitchToggle'),
@@ -1430,6 +1432,12 @@
         if (!state.pairing) return;
         await navigator.clipboard.writeText(state.pairing.url);
         showToast('Pairing URL copied', 'ok');
+      });
+
+      el.copyTokenBtn.addEventListener('click', async () => {
+        if (!state.pairing) return;
+        await navigator.clipboard.writeText(state.pairing.token);
+        showToast('Pairing token copied', 'ok');
       });
 
       el.rotateTokenBtn.addEventListener('click', async () => {
