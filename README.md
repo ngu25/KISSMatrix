@@ -5,7 +5,7 @@
 ```text
 Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix Python Server (Laptop)
   • 3×3 tactile grid                                           • Native Win32 HID (SendInput)
-  • Swipeable pages + app auto-switch                          • Launch & close apps, media, hotkeys
+  • Swipeable pages + Page Lock                                • Launch & close apps, media, hotkeys
   • Haptics, Wake Lock & Hold-to-Confirm                       • Safe Git workflows (Status/Pull/Push)
   • Quick-prompt sheet (commit messages)                       • Localhost-only Web Editor (/studio)
 ```
@@ -58,18 +58,14 @@ On first run, `start.bat` / `start.sh` automatically creates a self-contained `.
 
 ## Security & Privacy Built In
 
-KISSMatrix controls your laptop keyboard, apps, and Git repos, so it is hardened by default:
+KISSMatrix controls your keyboard, apps, and Git repos, so it is hardened by default:
 
-- **Loopback-Only Studio & Admin APIs:** `/studio`, `/ws/studio`, and `/api/admin/*` strictly verify the raw TCP peer IP (`127.0.0.1` / `::1`) — unreachable from LAN.
-- **Anti-CSRF, Anti-CSWSH & Anti-DNS-Rebinding:** Localhost admin endpoints verify `Host`, `Origin`, `Sec-Fetch-Site`, and a custom `X-KISSMatrix-Studio: 1` header so malicious websites open in your laptop browser cannot trigger actions or hijack `/ws/studio`.
-- **Allowlist-Only Remote Execution:** The phone can only trigger pre-configured `(pageId, tileId)` entries — it can never send raw commands, paths, or arbitrary keycodes. Laptop file paths and command details are stripped before syncing UI metadata to the phone.
-- **Zero Shell Injection:** Git workflows invoke `git` with `shell=False` and literal OS argv (`["git", "commit", "-m", msg]`), never `cmd /C` or `/bin/sh` interpolation.
-- **First-Frame WebSocket Auth & Constant-Time Token Check:** A random 192-bit token (`auth.json`) is sent in the first WebSocket frame (never in `/ws` URL query strings), verified with `hmac.compare_digest`, and revocable in one click from Studio.
-- **Connection Cap & Rate Limiting (Anti-DoS):** Caps concurrent phone WebSockets (`max 8`), throttles repeated failed auth attempts per IP (`429` cooldown), and token-bucket rate-limits incoming taps (`15/s`, burst `20`).
-- **CSP & Anti-Clickjacking Headers:** Enforces `Content-Security-Policy` (`frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`.
-- **Hold-to-Confirm & Strict Input Validation:** Destructive tiles (*Close App*, *Commit & Push*, *Lock PC*) support a 0.55 s press-and-hold guard; uploaded icons are restricted to raster base64 (`png`/`webp`/`jpeg`) and colors to strict `#hex`.
-- **100% Local & Private:** Your key layouts and pairing token stay strictly on your laptop — zero cloud accounts, zero external servers, and zero telemetry.
-- **Untrusted / Public Wi-Fi Note:** Local LAN WebSockets run over plaintext `ws://` (great for trusted home Wi-Fi). On public/office Wi-Fi, select your **Tailscale** interface in Studio (WireGuard-encrypted) or use **Android USB `adb reverse`** (`127.0.0.1`).
+- **100% Local & Private:** Layouts and tokens stay strictly on your laptop — zero cloud accounts, zero telemetry.
+- **Localhost-Only Web Editor:** `/studio`, `/ws/studio`, and `/api/admin/*` verify raw TCP loopback peer IP (`127.0.0.1` / `::1`) plus `Host`, `Origin`, `Sec-Fetch-Site`, CSP (`frame-ancestors 'none'`), and custom CSRF headers to block LAN access, DNS rebinding, CSRF, and WebSocket hijacking.
+- **Allowlist-Only Execution & Zero Shell Injection:** Phones can only trigger pre-configured tile IDs (never raw commands or paths). Git workflows run via `shell=False` literal OS argv (`["git", "commit", "-m", msg]`).
+- **First-Frame WebSocket Auth & Anti-DoS:** A 192-bit CSPRNG token is sent in the first WS frame (never in `/ws` URLs), verified in constant time, and paired with connection caps (`max 8`), failed-auth IP lockouts (`429`), and tap rate limiting (`15/s`).
+- **Safety Guards:** Optional 0.55 s Hold-to-Confirm ring on destructive tiles, strict `#hex` colors, and raster-only (`png`/`webp`/`jpeg`) custom icons.
+- **Public / Office Wi-Fi:** Local LAN WebSockets use plaintext `ws://` (ideal on trusted home Wi-Fi); on untrusted Wi-Fi, select your **Tailscale** interface (WireGuard-encrypted) or use **Android USB `adb reverse`** (`127.0.0.1`).
 
 ---
 
@@ -121,7 +117,7 @@ The OS intercepts system-reserved shortcuts before the browser sees them. Type t
 <details>
 <summary><strong>How do I update KISSMatrix without losing my custom keys?</strong></summary>
 
-Just run `git pull` and restart `start.bat` / `./start.sh`. Your personal `config.json` and `auth.json` are git-ignored, so pulling updates will never overwrite your custom pages or icons.
+Just run `git pull` and restart `start.bat` / `./start.sh`. Your local `config.json` and `auth.json` are preserved locally, so pulling updates never overwrites your custom pages or icons.
 
 </details>
 
