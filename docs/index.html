@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KISSMatrix — Wireless 3×3 Tactile Macro Keypad From Your Phone</title>
+  <meta name="description" content="Turn any smartphone into a fast, wireless 3x3 tactile macro keypad for your computer. Keep It Super Simple — zero phone app install, localhost web editor, native OS HID.">
+  <meta property="og:title" content="KISSMatrix — Wireless 3×3 Macro Keypad">
+  <meta property="og:description" content="Turn any smartphone into a wireless 3×3 shortcut keypad for Windows, macOS, or Linux. Zero phone app install, zero .exe build, 1-click launch.">
+  <meta property="og:image" content="https://ngu25.github.io/KISSMatrix/assets/kissmatrix-advert.webp">
+  <meta name="theme-color" content="#090c12">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e131c'/%3E%3Cg fill='%2338bdf8'%3E%3Crect x='11' y='11' width='11' height='11' rx='3'/%3E%3Crect x='26.5' y='11' width='11' height='11' rx='3' fill='%23a78bfa'/%3E%3Crect x='42' y='11' width='11' height='11' rx='3' fill='%2334d399'/%3E%3Crect x='11' y='26.5' width='11' height='11' rx='3' fill='%232dd4bf'/%3E%3Crect x='26.5' y='26.5' width='11' height='11' rx='3' fill='%23f472b6'/%3E%3Crect x='42' y='26.5' width='11' height='11' rx='3' fill='%23fb923c'/%3E%3Crect x='11' y='42' width='11' height='11' rx='3' fill='%23fbbf24'/%3E%3Crect x='26.5' y='42' width='11' height='11' rx='3' fill='%2360a5fa'/%3E%3Crect x='42' y='42' width='11' height='11' rx='3' fill='%23f87171'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #080b10;
+      --bg-2: #0e131c;
+      --card: #121722;
+      --card-2: #171d2b;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --pink: #f472b6;
+      --amber: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 85% 20%, rgba(167, 139, 250, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 11, 16, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #1a2232, #0d121c);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: repeat(3, 5px);
+      gap: 3px;
+      place-content: center;
+    }
+    .brand-mark span { width: 5px; height: 5px; border-radius: 1.5px; background: var(--cyan); }
+    .brand-mark span:nth-child(2) { background: var(--violet); }
+    .brand-mark span:nth-child(3) { background: var(--emerald); }
+    .brand-mark span:nth-child(5) { background: var(--pink); }
+    .brand-mark span:nth-child(7) { background: var(--amber); }
+    .brand-mark span:nth-child(9) { background: #f87171; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .nav-links a { text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 650;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: rgba(56, 189, 248, 0.55); background: #1c2436; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(14, 165, 233, 0.28);
+    }
+    .btn.primary:hover { background: linear-gradient(135deg, #0369a1, #0284c7); }
+    .btn.sm { padding: 7px 13px; font-size: 0.82rem; border-radius: 9px; }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 72px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 18px;
+    }
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.25rem, 4.6vw, 3.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+    .grad-text {
+      background: linear-gradient(95deg, #38bdf8 0%, #a78bfa 55%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: #cbd5e1;
+      max-width: 560px;
+    }
+    .kiss-note {
+      margin: 0 0 26px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .kiss-note strong { color: #e2e8f0; }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 1.15rem; color: var(--text); }
+    .stat span { font-size: 0.8rem; color: var(--muted); }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 10% 8%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), rgba(167, 139, 250, 0.14) 50%, transparent 72%);
+      filter: blur(36px);
+      z-index: 0;
+    }
+    .advert-frame {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 355px);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .advert-frame img { width: 100%; height: auto; display: block; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 40px;
+    }
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+      letter-spacing: -0.02em;
+    }
+    .section-head p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+
+    /* Interactive Demo Section */
+    .demo-section {
+      background: linear-gradient(180deg, rgba(18, 23, 34, 0.45), rgba(11, 14, 21, 0.7));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .demo-chassis {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 14px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #141922, #0d1016);
+      border: 1px solid #263042;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 48px rgba(0,0,0,0.55);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .demo-key {
+      position: relative;
+      border-radius: 15px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(160deg, #1d222c, #13171e);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 0.08s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .demo-key::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      width: 22px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--kcol, #38bdf8);
+      box-shadow: 0 0 8px var(--kcol, #38bdf8);
+    }
+    .demo-key:hover { border-color: rgba(255,255,255,0.2); }
+    .demo-key.pressed {
+      transform: translateY(2px) scale(0.95);
+      border-color: var(--kcol, #38bdf8);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--kcol, #38bdf8) 32%, transparent);
+    }
+    .demo-key svg { width: 24px; height: 24px; margin-top: 6px; }
+    .demo-key .klbl { font-size: 0.78rem; font-weight: 650; }
+    .demo-key .ksub { font-size: 0.64rem; color: var(--muted); }
+    .demo-key .khold { position: absolute; top: 5px; right: 6px; font-size: 0.52rem; font-weight: 700; color: var(--muted); }
+    .demo-toast {
+      margin-top: 12px;
+      min-height: 34px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #0d121a;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Feature / Use-case Cards */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.87rem; color: var(--muted); }
+
+    /* Install Code Box */
+    .install-box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #0c1018;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .install-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #131926;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .install-dots { display: flex; gap: 6px; }
+    .install-dots span { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .install-dots span:nth-child(1) { background: #f87171; }
+    .install-dots span:nth-child(2) { background: #fbbf24; }
+    .install-dots span:nth-child(3) { background: #34d399; }
+    .install-code {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+    .install-code .c { color: #64748b; }
+    .install-code .k { color: var(--cyan); }
+    .install-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 760px;
+      margin: 18px auto 0;
+    }
+    .step-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+    .step-pill strong { color: var(--cyan); display: block; margin-bottom: 3px; }
+    .step-pill span { color: var(--muted); font-size: 0.8rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 42px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 920px) {
+      .hero-grid, .demo-grid { grid-template-columns: 1fr; }
+      .hero { padding: 38px 0 48px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .install-steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .demo-chassis { max-width: 360px; margin: 0 auto; }
+    }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </span>
+        <span>KISSMatrix</span>
+      </a>
+      <div class="nav-links">
+        <a href="#try">Live Preview</a>
+        <a href="#workflows">Use Cases</a>
+        <a href="#install">Quick Start</a>
+        <a href="#security">Security</a>
+      </div>
+      <a class="btn sm primary" href="https://github.com/ngu25/KISSMatrix" target="_blank" rel="noopener">
+        GitHub · v0.2.1
+      </a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Open Source · v0.2.1 Alpha Stable · GPL-3.0</div>
+        <h1>Turn Your Phone Into a <span class="grad-text">Wireless 3×3 Macro Pad.</span></h1>
+        <p class="hero-sub">
+          Launch AI agents, push Git commits, edit video timelines, or run daily shortcuts on your computer from any smartphone browser — in milliseconds.
+        </p>
+        <p class="kiss-note">
+          <strong>KISS = Keep It Super Simple:</strong> zero phone app install, zero <code>.exe</code> build, one-shot clone &amp; launch.
+        </p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#install">Get Started in 30s</a>
+          <a class="btn" href="https://github.com/ngu25/KISSMatrix" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn" href="https://github.com/ngu25/KISSMatrix/releases/latest" target="_blank" rel="noopener">Latest Release</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><strong>&lt; 5 ms</strong><span>Local Wi-Fi WebSocket</span></div>
+          <div class="stat"><strong>0 Phone Apps</strong><span>Fullscreen Mobile PWA</span></div>
+          <div class="stat"><strong>Win · Mac · Linux</strong><span>Native OS HID Control</span></div>
+          <div class="stat"><strong>100% Local</strong><span>Zero Cloud or Telemetry</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="advert-frame">
+          <img src="./assets/kissmatrix-advert.webp" alt="KISSMatrix wireless 3x3 macro keypad on smartphone with laptop Web Editor" loading="eager">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="try" class="demo-section">
+    <div class="container demo-grid">
+      <div>
+        <div class="demo-chassis" id="demoGrid" role="grid" aria-label="Interactive KISSMatrix 3x3 Demo"></div>
+        <div class="demo-toast" id="demoToast">
+          <span>Tap any key above (hold Lock PC) to preview</span>
+          <span style="color:#64748b;">3 ms</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:12px;">Interactive Demo</div>
+        <h2 style="margin:0 0 12px;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-0.02em;">A Live Shortcut Keypad — Customized in Your Browser</h2>
+        <p style="color:var(--muted);margin:0 0 18px;">
+          Open the localhost-only <strong>KISSMatrix Web Editor</strong> on your laptop to drag-swap tiles, pick from 40+ SVG icons or upload custom images, record real keyboard shortcuts, and push updates to your phone instantaneously.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="card" style="padding:14px;">
+            <h3 style="font-size:0.92rem;">Manual Swipe + Page Lock</h3>
+            <p style="font-size:0.82rem;">Create unlimited 3×3 pages. Lock the page for instant tap-on-press feel.</p>
+          </div>
+          <div class="card" style="padding:14px;">
+            <h3 style="font-size:0.92rem;">Hold-to-Confirm Safety</h3>
+            <p style="font-size:0.82rem;">Prevent accidental taps on destructive keys like Lock PC, Close App, or Git Push.</p>
+          </div>
+          <div class="card" style="padding:14px;">
+            <h3 style="font-size:0.92rem;">10 Built-In Action Types</h3>
+            <p style="font-size:0.82rem;">Hotkeys, multi-step macros, media/system, launch/close apps, Git workflows, URLs &amp; snippets.</p>
+          </div>
+          <div class="card" style="padding:14px;">
+            <h3 style="font-size:0.92rem;">iOS &amp; Android Ready</h3>
+            <p style="font-size:0.82rem;">Scan the QR in Chrome or Safari and Add to Home Screen for fullscreen control.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflows">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for Every Workflow</h2>
+        <p>From coding with AI agents and pushing Git branches to editing video timelines or running daily desktop shortcuts.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-badge" style="color:#38bdf8;">✦</div>
+          <h3>AI Agents</h3>
+          <p>Launch Gemini or your AI workspace in one tap, trigger voice dictation, paste reusable prompts, and jump between agent terminals.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge" style="color:#34d399;background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.3);">⌥</div>
+          <h3>Dev &amp; Git</h3>
+          <p>Open VS Code, run Terminal, check Git status, pull latest, or commit &amp; push with a quick phone commit-message sheet.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge" style="color:#f472b6;background:rgba(244,114,182,0.12);border-color:rgba(244,114,182,0.3);">✂</div>
+          <h3>Video &amp; Design</h3>
+          <p>Bind razor cuts, playhead jumps, undo/redo, layer toggles, and multi-step export macros to dedicated tactile keys.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge" style="color:#fbbf24;background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.3);">⚡</div>
+          <h3>Daily PC Use</h3>
+          <p>Hard reload tabs, open Gmail or Search, launch your Camera, control media &amp; volume, or lock your computer with a hold.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" style="padding-top:20px;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Ready in 30 Seconds</h2>
+        <p>No installer, no app store download, no heavy runtime. Auto-bootstraps isolated Python 3.12 via <code>uv</code> if Python isn't installed.</p>
+      </div>
+
+      <div class="install-box">
+        <div class="install-top">
+          <div class="install-dots"><span></span><span></span><span></span></div>
+          <span>One-Shot Clone &amp; Launch</span>
+          <button class="btn sm" id="copyCmdBtn" type="button">Copy Commands</button>
+        </div>
+        <pre class="install-code" id="installCmd"><code><span class="k">git clone</span> https://github.com/ngu25/KISSMatrix.git
+<span class="k">cd</span> KISSMatrix
+<span class="k">.\start.bat</span>          <span class="c"># Windows (auto-sets up isolated .venv on first run)</span>
+<span class="c"># ./start.sh         # macOS / Linux</span></code></pre>
+      </div>
+
+      <div class="install-steps">
+        <div class="step-pill">
+          <strong>1. Clone &amp; Run</strong>
+          <span>Creates a tiny 2-package <code>.venv</code> (<code>aiohttp</code>, <code>segno</code>) and opens the Web Editor.</span>
+        </div>
+        <div class="step-pill">
+          <strong>2. Scan QR Code</strong>
+          <span>Point your iPhone or Android camera at the QR card in Studio to connect over Wi-Fi.</span>
+        </div>
+        <div class="step-pill">
+          <strong>3. Start Tapping</strong>
+          <span>Add to Home Screen for fullscreen mode. Edit keys anytime with live push to your phone.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="security" style="padding-top:24px;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Security &amp; Privacy Built In</h2>
+        <p>Hardened by default because a tool that controls your keyboard and Git repos should never cut corners.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>100% Local &amp; Private</h3>
+          <p>Layouts and pairing tokens live solely on your machine. Zero cloud servers, zero accounts, zero telemetry.</p>
+        </div>
+        <div class="card">
+          <h3>Localhost-Only Web Editor</h3>
+          <p>Admin APIs enforce raw TCP loopback checks (<code>127.0.0.1</code>) plus Host, Origin, CSP, and CSRF headers to block LAN &amp; drive-by web attacks.</p>
+        </div>
+        <div class="card">
+          <h3>First-Frame WebSocket Auth</h3>
+          <p>192-bit CSPRNG pairing tokens are sent in the initial WS frame (never in <code>/ws</code> URLs), verified in constant time, and rotatable in one click.</p>
+        </div>
+        <div class="card">
+          <h3>Allowlist-Only Execution</h3>
+          <p>Phones can only trigger pre-configured tile IDs — never arbitrary commands or paths. Git workflows use <code>shell=False</code> literal OS argv.</p>
+        </div>
+        <div class="card">
+          <h3>Anti-DoS Caps &amp; Rate Limits</h3>
+          <p>Caps concurrent phone connections, throttles repeated failed auth attempts per IP, and rate-limits incoming tap bursts.</p>
+        </div>
+        <div class="card">
+          <h3>Untrusted Wi-Fi Ready</h3>
+          <p>Switch interfaces in Studio to pair over WireGuard-encrypted <strong>Tailscale</strong> or wired Android <strong>USB <code>adb reverse</code></strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>KISSMatrix</strong> · Keep It Super Simple · Licensed under GNU GPL v3</div>
+      <div class="footer-links">
+        <a href="https://github.com/ngu25/KISSMatrix" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ngu25/KISSMatrix/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/ngu25/KISSMatrix/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const KEYS = [
+        { label: 'VS Code', sub: 'Launch', col: '#38bdf8', msg: 'Launched VS Code', svg: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>' },
+        { label: 'Terminal', sub: 'Launch', col: '#a78bfa', msg: 'Opened Terminal', svg: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
+        { label: 'Git Pull', sub: 'Sync', col: '#34d399', msg: 'Pull: Already up to date', svg: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/>' },
+        { label: 'Reload', sub: 'Ctrl+Shift+R', col: '#2dd4bf', msg: 'Reload (Ctrl+Shift+R)', svg: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>' },
+        { label: 'Gmail', sub: 'Open Mail', col: '#f472b6', msg: 'Opened mail.google.com', svg: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>' },
+        { label: 'Gemini', sub: 'Ask AI', col: '#fb923c', msg: 'Opened gemini.google.com', svg: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/>' },
+        { label: 'Search', sub: 'Google', col: '#fbbf24', msg: 'Opened google.com', svg: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+        { label: 'Camera', sub: 'Open App', col: '#60a5fa', msg: 'Opened Camera app', svg: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>' },
+        { label: 'Lock PC', sub: 'Hold', col: '#f87171', hold: true, msg: 'PC locked (simulated)', svg: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>' }
+      ];
+
+      const grid = document.getElementById('demoGrid');
+      const toast = document.getElementById('demoToast');
+
+      function setToast(text, ms) {
+        toast.innerHTML = `<span>${text}</span><span style="color:#64748b;">${ms}</span>`;
+      }
+
+      KEYS.forEach(k => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'demo-key';
+        btn.style.setProperty('--kcol', k.col);
+        btn.innerHTML = `
+          ${k.hold ? '<span class="khold">HOLD</span>' : ''}
+          <svg viewBox="0 0 24 24" fill="none" stroke="${k.col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${k.svg}</svg>
+          <span class="klbl">${k.label}</span>
+          <span class="ksub">${k.sub}</span>
+        `;
+        let timer = null;
+        let done = false;
+        btn.addEventListener('pointerdown', () => {
+          btn.classList.add('pressed');
+          done = false;
+          if (k.hold) {
+            setToast('Holding Lock PC (0.55s guard)...', '...');
+            timer = setTimeout(() => {
+              done = true;
+              setToast('✓ ' + k.msg, '2 ms');
+            }, 550);
+          } else {
+            setToast('✓ ' + k.msg, (2 + Math.floor(Math.random() * 3)) + ' ms');
+          }
+        });
+        const release = () => {
+          btn.classList.remove('pressed');
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+            if (!done && k.hold) setToast('Hold "Lock PC" briefly to confirm', 'guard');
+          }
+        };
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('copyCmdBtn').addEventListener('click', async () => {
+        const cmd = 'git clone https://github.com/ngu25/KISSMatrix.git\ncd KISSMatrix\n.\\start.bat';
+        try {
+          await navigator.clipboard.writeText(cmd);
+          const b = document.getElementById('copyCmdBtn');
+          b.textContent = 'Copied!';
+          setTimeout(() => { b.textContent = 'Copy Commands'; }, 1600);
+        } catch (_) {}
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -3,6 +3,8 @@
 **Turn any smartphone into a fast, wireless 3×3 tactile macro keypad for your computer.**
 *KISS = **K**eep **I**t **S**uper **S**imple — zero phone app install, zero `.exe` build, 1-click launch.*
 
+🌐 **Product Site & Interactive Preview:** https://ngu25.github.io/KISSMatrix/
+
 ```text
 Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix Python Server (Laptop)
   • 3×3 tactile grid                                           • Native Win32 HID (SendInput)
