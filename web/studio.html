@@ -484,8 +484,26 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Column: Pages + Pairing + Global Settings -->
+    <!-- Left Column: Pairing + Pages + Global Settings -->
     <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Pair Phone</h2>
+          <button class="btn sm danger" id="rotateTokenBtn" title="Revoke existing phones and issue new QR">Rotate Token</button>
+        </div>
+        <div class="qr-box" id="qrBox"></div>
+        <div class="field">
+          <label for="ifaceSelect">Network Interface</label>
+          <select id="ifaceSelect"></select>
+        </div>
+        <div class="mono-url" id="pairUrlBox"></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy URL</button>
+          <button class="btn sm" id="copyTokenBtn" title="Useful when pairing iOS Add-to-Home-Screen PWA">Copy Token</button>
+          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview</a>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">Pages</h2>
@@ -506,24 +524,6 @@
 
         <div style="display:flex;justify-content:flex-end;">
           <button class="btn sm danger" id="deletePageBtn">Delete Page</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Pair Phone</h2>
-          <button class="btn sm danger" id="rotateTokenBtn" title="Revoke existing phones and issue new QR">Rotate Token</button>
-        </div>
-        <div class="qr-box" id="qrBox"></div>
-        <div class="field">
-          <label for="ifaceSelect">Network Interface</label>
-          <select id="ifaceSelect"></select>
-        </div>
-        <div class="mono-url" id="pairUrlBox"></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy URL</button>
-          <button class="btn sm" id="copyTokenBtn" title="Useful when pairing iOS Add-to-Home-Screen PWA">Copy Token</button>
-          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview</a>
         </div>
       </section>
 
