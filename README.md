@@ -7,7 +7,7 @@ Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix P
   • 3×3 tactile grid                                           • Native Win32 HID (SendInput)
   • Swipeable pages + app auto-switch                          • Launch & close apps, media, hotkeys
   • Haptics, Wake Lock & Hold-to-Confirm                       • Safe Git workflows (Status/Pull/Push)
-  • Quick-prompt sheet (commit messages)                       • Localhost-only Visual Studio (/studio)
+  • Quick-prompt sheet (commit messages)                       • Localhost-only Web Editor (/studio)
 ```
 
 ---
