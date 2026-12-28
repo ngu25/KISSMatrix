@@ -367,10 +367,44 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
       padding: 10px 16px;
       background: #131926;
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .os-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+    }
+    .os-tab {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .os-tab:hover { color: var(--text); }
+    .os-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+    .install-note {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(19, 25, 38, 0.55);
+      font-size: 0.8rem;
       color: var(--muted);
     }
     .install-dots { display: flex; gap: 6px; }
@@ -570,13 +604,15 @@
       <div class="install-box">
         <div class="install-top">
           <div class="install-dots"><span></span><span></span><span></span></div>
-          <span>One-Shot Clone &amp; Launch</span>
+          <div class="os-tabs" role="tablist" aria-label="Operating System">
+            <button class="os-tab active" type="button" role="tab" data-os="windows">Windows</button>
+            <button class="os-tab" type="button" role="tab" data-os="linux">Linux</button>
+            <button class="os-tab" type="button" role="tab" data-os="macos">macOS</button>
+          </div>
           <button class="btn sm" id="copyCmdBtn" type="button">Copy Commands</button>
         </div>
-        <pre class="install-code" id="installCmd"><code><span class="k">git clone</span> https://github.com/ngu25/KISSMatrix.git
-<span class="k">cd</span> KISSMatrix
-<span class="k">.\start.bat</span>          <span class="c"># Windows (auto-sets up isolated .venv on first run)</span>
-<span class="c"># ./start.sh         # macOS / Linux</span></code></pre>
+        <pre class="install-code" id="installCmd"></pre>
+        <div class="install-note" id="installNote"></div>
       </div>
 
       <div class="install-steps">
@@ -702,10 +738,46 @@
         grid.appendChild(btn);
       });
 
+      const OS_SNIPPETS = {
+        windows: {
+          raw: 'git clone https://github.com/ngu25/KISSMatrix.git\ncd KISSMatrix\n.\\start.bat',
+          html: '<code><span class="k">git clone</span> https://github.com/ngu25/KISSMatrix.git\n<span class="k">cd</span> KISSMatrix\n<span class="k">.\\start.bat</span>   <span class="c"># Auto-sets up isolated .venv &amp; opens Web Editor</span></code>',
+          note: 'Tip: Allow Private networks if Windows Firewall prompts on first run. Auto-bootstraps Python 3.12 via uv if missing.'
+        },
+        linux: {
+          raw: 'git clone https://github.com/ngu25/KISSMatrix.git\ncd KISSMatrix\n./start.sh',
+          html: '<code><span class="k">git clone</span> https://github.com/ngu25/KISSMatrix.git\n<span class="k">cd</span> KISSMatrix\n<span class="k">./start.sh</span>    <span class="c"># Auto-sets up isolated .venv &amp; opens Web Editor</span></code>',
+          note: 'Tip: Install xdotool (e.g. sudo apt install xdotool) for X11 hotkeys & media keys. Auto-bootstraps Python 3.12 via uv if missing.'
+        },
+        macos: {
+          raw: 'git clone https://github.com/ngu25/KISSMatrix.git\ncd KISSMatrix\n./start.sh',
+          html: '<code><span class="k">git clone</span> https://github.com/ngu25/KISSMatrix.git\n<span class="k">cd</span> KISSMatrix\n<span class="k">./start.sh</span>    <span class="c"># Auto-sets up isolated .venv &amp; opens Web Editor</span></code>',
+          note: 'Tip: Grant Terminal Accessibility permission in System Settings → Privacy & Security for keystrokes.'
+        }
+      };
+
+      let activeOs = 'windows';
+      const ua = (navigator.userAgent || '').toLowerCase();
+      if (ua.includes('mac') && !ua.includes('iphone') && !ua.includes('ipad')) activeOs = 'macos';
+      else if (ua.includes('linux') && !ua.includes('android')) activeOs = 'linux';
+
+      const cmdEl = document.getElementById('installCmd');
+      const noteEl = document.getElementById('installNote');
+      const osTabs = document.querySelectorAll('.os-tab');
+
+      function renderOsTab(os) {
+        activeOs = OS_SNIPPETS[os] ? os : 'windows';
+        osTabs.forEach(t => t.classList.toggle('active', t.dataset.os === activeOs));
+        cmdEl.innerHTML = OS_SNIPPETS[activeOs].html;
+        noteEl.textContent = OS_SNIPPETS[activeOs].note;
+      }
+
+      osTabs.forEach(t => t.addEventListener('click', () => renderOsTab(t.dataset.os)));
+      renderOsTab(activeOs);
+
       document.getElementById('copyCmdBtn').addEventListener('click', async () => {
-        const cmd = 'git clone https://github.com/ngu25/KISSMatrix.git\ncd KISSMatrix\n.\\start.bat';
         try {
-          await navigator.clipboard.writeText(cmd);
+          await navigator.clipboard.writeText(OS_SNIPPETS[activeOs].raw);
           const b = document.getElementById('copyCmdBtn');
           b.textContent = 'Copied!';
           setTimeout(() => { b.textContent = 'Copy Commands'; }, 1600);
