@@ -68,7 +68,7 @@ KISSMatrix controls your laptop keyboard, apps, and Git repos, so it is hardened
 - **Connection Cap & Rate Limiting (Anti-DoS):** Caps concurrent phone WebSockets (`max 8`), throttles repeated failed auth attempts per IP (`429` cooldown), and token-bucket rate-limits incoming taps (`15/s`, burst `20`).
 - **CSP & Anti-Clickjacking Headers:** Enforces `Content-Security-Policy` (`frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`.
 - **Hold-to-Confirm & Strict Input Validation:** Destructive tiles (*Close App*, *Commit & Push*, *Lock PC*) support a 0.55 s press-and-hold guard; uploaded icons are restricted to raster base64 (`png`/`webp`/`jpeg`) and colors to strict `#hex`.
-- **Secrets & Personal Layouts Git-Ignored:** `.gitignore` excludes `auth.json`, `config.json`, and `.venv/` so your tokens, custom icons, and local repo paths are never accidentally pushed.
+- **100% Local & Private:** Your key layouts and pairing token stay strictly on your laptop — zero cloud accounts, zero external servers, and zero telemetry.
 - **Untrusted / Public Wi-Fi Note:** Local LAN WebSockets run over plaintext `ws://` (great for trusted home Wi-Fi). On public/office Wi-Fi, select your **Tailscale** interface in Studio (WireGuard-encrypted) or use **Android USB `adb reverse`** (`127.0.0.1`).
 
 ---
