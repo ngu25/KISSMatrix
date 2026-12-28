@@ -1,0 +1,89 @@
+# KISSMatrix
+
+**Turn any smartphone into a fast, wireless 3×3 tactile macro keypad for your laptop — zero phone app install, zero `.exe` build, 1-click launch.**
+
+```text
+Phone Browser (PWA)  <── Local Wi-Fi WebSocket (<5 ms) ──>  KISSMatrix Python Server (Laptop)
+  • 3×3 tactile grid                                           • Native Win32 HID (SendInput)
+  • Swipeable pages + app auto-switch                          • Launch & close apps, media, hotkeys
+  • Haptics, Wake Lock & Hold-to-Confirm                       • Safe Git workflows (Status/Pull/Push)
+  • Quick-prompt sheet (commit messages)                       • Localhost-only Visual Studio (/studio)
+```
+
+---
+
+## Quick Start (30 Seconds)
+
+**Requirements:** Python 3.10+ on your laptop (Windows primary; macOS/Linux supported) and any phone browser on the same Wi-Fi.
+
+### 1. Clone & One-Time Setup
+```powershell
+git clone https://github.com/ngu25/KISSMatrix.git
+cd KISSMatrix
+.\setup.bat
+```
+*(macOS / Linux: `./setup.sh`)*
+
+This creates a self-contained `.venv` with just **2 lightweight packages** (`aiohttp`, `segno`) — nothing installed globally and no unsigned `.exe` built.
+
+### 2. Launch
+Double-click **`start.bat`** *(macOS / Linux: `./start.sh`)*.
+- Allow **Private networks** if Windows Firewall prompts on first run.
+- **KISSMatrix Studio** opens in your laptop browser at `http://127.0.0.1:8765/studio`.
+- A scannable **QR code** is displayed inside Studio's **Pair Phone** card.
+
+### 3. Scan & Tap
+1. Scan the QR code with your phone camera.
+2. *(Recommended)* Tap **Add to Home Screen** (Chrome `⋮` or Safari Share) for a fullscreen, address-bar-free keypad with Screen Wake Lock.
+
+> **Updating later:** Just `git pull` and run `start.bat` — no recompiling or reinstalling.
+
+---
+
+## What You Can Customize in Studio (`/studio`)
+
+- **Drag & Drop 3×3 Grid:** Click any key to edit, drag keys onto each other to swap, and press `Ctrl+S` to push changes live to your phone.
+- **Icons & LED Accent Colors:** Pick from 40+ built-in SVG icons, Emojis, or upload custom PNG/WebP/JPEG images (auto-resized to `128×128`).
+- **10 Action Types:**
+  - **Keyboard Hotkeys** (with interactive **Record Shortcut** button) & **Multi-Step Macros**
+  - **Media & System:** Volume ±, Mute, Play/Pause, Next/Prev, Screenshot, Lock PC
+  - **Launch App** (`code`, `wt`, `chrome`, `slack`, or any `.exe`) & **Close App** (graceful `WM_CLOSE` on active window or target process)
+  - **Git Workflows:** `status`, `pull`, `push`, and `commit_push` (with optional phone quick-prompt for commit messages + live `✓`/`✗` toast)
+  - **Shell Commands**, **Text Snippets**, **Open URL**, and **Switch Page**
+- **Manual Swipe + Page Lock (Optional Auto-Switch):** Swipe manually between pages on your phone anytime, or tap the **Lock** icon on the phone header to pin the current page and disable swiping. You can also opt in to App-Aware Auto-Switch from Studio's Global Preferences.
+- **3 Starter Pages Included:** *General*, *Dev & Git*, and *Media & Web* (auto-created in `config.json` on first launch).
+
+---
+
+## Security & Privacy Built In
+
+KISSMatrix controls your laptop keyboard, apps, and Git repos, so it is hardened by default:
+
+- **Loopback-Only Studio & Admin APIs:** `/studio`, `/ws/studio`, and `/api/admin/*` strictly verify the raw TCP peer IP (`127.0.0.1` / `::1`) — unreachable from LAN.
+- **Anti-CSRF, Anti-CSWSH & Anti-DNS-Rebinding:** Localhost admin endpoints verify `Host`, `Origin`, `Sec-Fetch-Site`, and a custom `X-KISSMatrix-Studio: 1` header so malicious websites open in your laptop browser cannot trigger actions or hijack `/ws/studio`.
+- **Allowlist-Only Remote Execution:** The phone can only trigger pre-configured `(pageId, tileId)` entries — it can never send raw commands, paths, or arbitrary keycodes. Laptop file paths and command details are stripped before syncing UI metadata to the phone.
+- **Zero Shell Injection:** Git workflows invoke `git` with `shell=False` and literal OS argv (`["git", "commit", "-m", msg]`), never `cmd /C` or `/bin/sh` interpolation.
+- **QR-Paired CSPRNG Token + One-Click Rotation:** A random 192-bit token (`auth.json`) is checked with constant-time `hmac.compare_digest`. Rotating it in Studio immediately disconnects all paired phones.
+- **Hold-to-Confirm & Strict Input Validation:** Destructive tiles (*Close App*, *Commit & Push*, *Lock PC*) support a 0.55 s press-and-hold guard; uploaded icons are restricted to raster base64 (`png`/`webp`/`jpeg`) and colors to strict `#hex`.
+- **Secrets & Personal Layouts Git-Ignored:** `.gitignore` excludes `auth.json`, `config.json`, and `.venv/` so your tokens, custom icons, and local repo paths are never accidentally pushed.
+- **Untrusted / Public Wi-Fi Note:** Local LAN WebSockets run over plaintext `ws://` (great for trusted home Wi-Fi). On public/office Wi-Fi, select your **Tailscale** interface in Studio (WireGuard-encrypted) or use **Android USB `adb reverse`** (`127.0.0.1`).
+
+---
+
+## Quick Troubleshooting
+
+- **Phone can't reach laptop on office/router Wi-Fi (AP/band isolation):** Put phone and laptop on the same Wi-Fi band, select your **Tailscale** IP in Studio's *Network Interface* dropdown, or use Android USB:
+  ```powershell
+  adb reverse tcp:8765 tcp:8765
+  ```
+  Then pick `USB adb reverse (127.0.0.1)` in Studio and open the URL on your phone.
+- **Custom port or headless start:**
+  ```powershell
+  .\.venv\Scripts\python.exe kissmatrix.py --port 9000 --no-open
+  ```
+
+---
+
+## License
+
+[GNU GPL v3](LICENSE)

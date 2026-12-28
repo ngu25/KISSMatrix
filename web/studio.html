@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KISSMatrix Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #12161f;
+      --panel-2: #171c27;
+      --border: #232b3a;
+      --text: #f1f5f9;
+      --muted: #8b96ab;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --err: #fb7185;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(11, 14, 20, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1d2638, #0f1420);
+      border: 1px solid #2c3850;
+      display: grid;
+      grid-template-columns: repeat(3, 5px);
+      gap: 3px;
+      place-content: center;
+    }
+    .brand-mark span {
+      width: 5px;
+      height: 5px;
+      border-radius: 1.5px;
+      background: #38bdf8;
+    }
+    .brand-mark span:nth-child(2) { background: #a78bfa; }
+    .brand-mark span:nth-child(5) { background: #f472b6; }
+    .brand-mark span:nth-child(9) { background: #34d399; }
+
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.ok { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+    .badge.warn { color: #fde68a; border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); }
+
+    .header-meta, .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    }
+    .btn:hover { background: #1e2636; border-color: #344158; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn.primary:hover { background: #0369a1; }
+    .btn.danger { color: #fda4af; border-color: rgba(251, 113, 133, 0.35); }
+    .btn.danger:hover { background: rgba(251, 113, 133, 0.12); }
+    .btn.sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Main 3-column Studio Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 290px minmax(360px, 1fr) 390px;
+      gap: 16px;
+      padding: 16px 20px 28px;
+      max-width: 1520px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 280px 1fr; }
+      .inspector-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Pages List */
+    .page-list { display: flex; flex-direction: column; gap: 6px; }
+    .page-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--panel-2);
+      cursor: pointer;
+    }
+    .page-item:hover { border-color: #334155; }
+    .page-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.11);
+    }
+    .page-item-name { font-size: 0.88rem; font-weight: 650; }
+    .page-item-apps { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* Pair Card */
+    .qr-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 232px;
+      height: 232px;
+      margin: 0 auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+
+    .mono-url {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: #0c0f15;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      word-break: break-all;
+    }
+
+    /* Center 3x3 Hardware Preview */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deck-chassis {
+      width: min(100%, 430px);
+      aspect-ratio: 1 / 1;
+      padding: 15px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #141820 0%, #0d1016 100%);
+      border: 1px solid #262f3f;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 20px 44px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .keycap {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 17px;
+      background: linear-gradient(160deg, #1d222c 0%, #13171e 100%);
+      color: var(--text);
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 5px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s, border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .keycap::before {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--accent, #38bdf8);
+      box-shadow: 0 0 8px var(--accent, #38bdf8);
+    }
+
+    .keycap:hover { border-color: rgba(255, 255, 255, 0.22); }
+    .keycap.selected {
+      border-color: var(--accent, #38bdf8);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #38bdf8) 45%, transparent), 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+    .keycap.drag-over {
+      border: 2px dashed #38bdf8;
+      transform: scale(1.03);
+    }
+
+    .key-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .key-icon svg { width: 100%; height: 100%; }
+    .tile-emoji-icon { font-size: 1.9rem; line-height: 1; }
+    .tile-img-icon { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+    .key-label { font-size: 0.82rem; font-weight: 650; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .key-sub { font-size: 0.67rem; color: var(--muted); text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hold-tag { position: absolute; top: 6px; right: 7px; font-size: 0.55rem; font-weight: 700; color: var(--muted); }
+
+    .hint-line { font-size: 0.78rem; color: var(--muted); text-align: center; }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 0.76rem; font-weight: 600; color: #b6c2d6; }
+
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #2b3446;
+      background: #0c0f15;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 68px; resize: vertical; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #dbe4f3;
+      cursor: pointer;
+    }
+
+    /* Tabs for Icon Picker */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #0c0f15;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 6px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #1e2636; color: var(--text); }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-height: 155px;
+      overflow-y: auto;
+      padding: 4px;
+      background: #0c0f15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .icon-opt {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #161b26;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .icon-opt svg { width: 18px; height: 18px; }
+    .icon-opt:hover { border-color: #475569; }
+    .icon-opt.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.1); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-chip {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #2c374b;
+      background: #171d29;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .mini-chip:hover { border-color: var(--accent); color: #fff; }
+
+    .recorder-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .recorder-btn.recording {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: var(--err);
+      color: #fecdd3;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .macro-step {
+      display: grid;
+      grid-template-columns: 92px 1fr 28px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Live Audit Log */
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .audit-row {
+      display: grid;
+      grid-template-columns: 60px 110px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.76rem;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: #0d1118;
+      border: 1px solid #1d2432;
+    }
+    .audit-time { font-family: ui-monospace, monospace; color: var(--muted); }
+    .audit-ok { color: var(--ok); font-weight: 650; }
+    .audit-err { color: var(--err); font-weight: 650; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #171e2b;
+      border: 1px solid #334155;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .toast.err { border-color: rgba(251, 113, 133, 0.6); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <h1>KISSMatrix Studio</h1>
+      </div>
+      <span class="badge">Localhost Only</span>
+    </div>
+
+    <div class="header-meta">
+      <span class="badge" id="phoneCountBadge">0 Phones Connected</span>
+      <span class="badge" id="activeAppBadge">Active App: —</span>
+      <span class="badge warn" id="dirtyBadge" style="display:none;">Unsaved Changes</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" id="resetBtn" title="Reset to 3-page starter deck">Reset Defaults</button>
+      <button class="btn primary" id="saveBtn">Save &amp; Push to Phone</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Pages + Pairing + Global Settings -->
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Pages</h2>
+          <button class="btn sm" id="addPageBtn">+ Add Page</button>
+        </div>
+        <div class="page-list" id="pageList"></div>
+
+        <div class="field">
+          <label for="pageNameInput">Selected Page Name</label>
+          <input type="text" id="pageNameInput" maxlength="40">
+        </div>
+
+        <div class="field">
+          <label for="matchAppsInput">Auto-Switch Apps (comma-separated .exe)</label>
+          <input type="text" id="matchAppsInput" placeholder="e.g. Code.exe, chrome.exe">
+          <div class="chip-row" id="recentAppsChips"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn sm danger" id="deletePageBtn">Delete Page</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Pair Phone</h2>
+          <button class="btn sm danger" id="rotateTokenBtn" title="Revoke existing phones and issue new QR">Rotate Token</button>
+        </div>
+        <div class="qr-box" id="qrBox"></div>
+        <div class="field">
+          <label for="ifaceSelect">Network Interface</label>
+          <select id="ifaceSelect"></select>
+        </div>
+        <div class="mono-url" id="pairUrlBox"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn sm" id="copyUrlBtn" style="flex:1;">Copy Pair URL</button>
+          <a class="btn sm" id="openLocalPadLink" target="_blank" style="text-decoration:none;text-align:center;">Preview Pad</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Global Preferences</h2>
+        <label class="checkbox-row"><input type="checkbox" id="autoSwitchToggle"> App-Aware Auto-Switch</label>
+        <label class="checkbox-row"><input type="checkbox" id="hapticsToggle"> Phone Tap Haptics</label>
+        <div class="field">
+          <label for="holdDurationInput">Hold-to-Confirm Duration (ms)</label>
+          <input type="number" id="holdDurationInput" min="250" max="2000" step="50">
+        </div>
+      </section>
+    </div>
+
+    <!-- Center Column: Live 3x3 Preview + Audit Log -->
+    <div class="col">
+      <section class="card preview-stage">
+        <div class="card-head" style="width:100%;">
+          <h2 class="card-title" id="previewHeading">3×3 Deck Preview</h2>
+          <button class="btn sm" id="testTileBtn">▶ Test Selected Key</button>
+        </div>
+        <div class="deck-chassis" id="previewGrid"></div>
+        <div class="hint-line">Click any tile to edit · Drag and drop tiles to swap positions · Press <strong>Ctrl+S</strong> to save &amp; push</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Live Tap Audit Log</h2>
+          <span class="badge" id="auditCount">0 events</span>
+        </div>
+        <div class="audit-list" id="auditList">
+          <div class="hint-line">No taps recorded yet. Tap a tile on your phone or click "Test Selected Key".</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Tile Inspector -->
+    <div class="col inspector-col">
+      <section class="card" id="inspectorCard">
+        <div class="card-head">
+          <h2 class="card-title">Tile Inspector</h2>
+          <span class="badge" id="slotBadge">Slot 1</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="tileLabel">Label</label>
+            <input type="text" id="tileLabel" maxlength="32">
+          </div>
+          <div class="field">
+            <label for="tileSubtitle">Subtitle</label>
+            <input type="text" id="tileSubtitle" maxlength="32">
+          </div>
+        </div>
+
+        <!-- Icon Picker -->
+        <div class="field">
+          <label>Icon</label>
+          <div class="tabs">
+            <button type="button" class="tab-btn" data-icon-tab="svg">SVG Icons</button>
+            <button type="button" class="tab-btn" data-icon-tab="emoji">Emoji</button>
+            <button type="button" class="tab-btn" data-icon-tab="image">Upload Image</button>
+          </div>
+
+          <div id="iconTabSvg">
+            <input type="text" id="iconSearch" placeholder="Filter icons (e.g. git, vol, lock)..." style="margin-bottom:6px;">
+            <div class="icon-grid" id="svgIconGrid"></div>
+          </div>
+
+          <div id="iconTabEmoji" style="display:none;">
+            <input type="text" id="emojiInput" placeholder="Paste any emoji..." style="margin-bottom:6px;">
+            <div class="icon-grid" id="emojiGrid"></div>
+          </div>
+
+          <div id="iconTabImage" style="display:none;">
+            <input type="file" id="imageFileInput" accept="image/png,image/svg+xml,image/webp,image/jpeg">
+            <div class="hint-line" style="text-align:left;margin-top:6px;">Images are auto-resized to 128×128 for instant phone sync.</div>
+          </div>
+        </div>
+
+        <!-- Accent Color -->
+        <div class="field">
+          <label>Accent LED Color</label>
+          <div class="swatches" id="colorSwatches"></div>
+        </div>
+
+        <!-- Action Type -->
+        <div class="field">
+          <label for="actionTypeSelect">Action Type</label>
+          <select id="actionTypeSelect">
+            <option value="hotkey">Keyboard Hotkey / Shortcut</option>
+            <option value="media">Media &amp; System Control</option>
+            <option value="launch_app">Launch Application</option>
+            <option value="close_app">Close Application</option>
+            <option value="git_workflow">Git Workflow (Status / Pull / Commit &amp; Push)</option>
+            <option value="macro">Multi-Step Macro</option>
+            <option value="shell">Shell Command (Pre-Approved)</option>
+            <option value="snippet">Type Text Snippet</option>
+            <option value="open_url">Open URL in Browser</option>
+            <option value="switch_page">Switch Keypad Page</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Action Configuration Area -->
+        <div id="actionFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <!-- Safety Toggle -->
+        <label class="checkbox-row" style="padding-top:4px;border-top:1px solid var(--border);">
+          <input type="checkbox" id="tileHoldToggle">
+          <span><strong>Hold to Confirm</strong> (prevents accidental taps on destructive keys)</span>
+        </label>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/icons.js"></script>
+  <script>
+    (() => {
+      const { ICONS, escapeHtml, renderSvgIcon, renderTileIconHtml } = window.KISSMatrixIcons;
+      const SWATCHES = ['#38bdf8', '#60a5fa', '#818cf8', '#a78bfa', '#c084fc', '#f472b6', '#fb7185', '#ef4444', '#fb923c', '#fbbf24', '#34d399', '#2dd4bf'];
+      const EMOJIS = ['💻', '⌨️', '🚀', '🔀', '📋', '📌', '🔊', '🔉', '🔇', '⏯️', '⏭️', '⏮️', '🔒', '📸', '🌐', '📁', '⚡', '🎯', '🛠️', '🧪', '🧹', '🔥', '✅', '❌', '📝', '🎵', '🎙️', '🖥️'];
+
+      const state = {
+        config: null,
+        pairing: null,
+        pageIndex: 0,
+        tileIndex: 0,
+        dirty: false,
+        recordingHotkey: false,
+        recentApps: [],
+        auditLog: [],
+        dragSourceIndex: null
+      };
+
+      const el = {
+        phoneCountBadge: document.getElementById('phoneCountBadge'),
+        activeAppBadge: document.getElementById('activeAppBadge'),
+        dirtyBadge: document.getElementById('dirtyBadge'),
+        resetBtn: document.getElementById('resetBtn'),
+        saveBtn: document.getElementById('saveBtn'),
+        pageList: document.getElementById('pageList'),
+        addPageBtn: document.getElementById('addPageBtn'),
+        deletePageBtn: document.getElementById('deletePageBtn'),
+        pageNameInput: document.getElementById('pageNameInput'),
+        matchAppsInput: document.getElementById('matchAppsInput'),
+        recentAppsChips: document.getElementById('recentAppsChips'),
+        qrBox: document.getElementById('qrBox'),
+        ifaceSelect: document.getElementById('ifaceSelect'),
+        pairUrlBox: document.getElementById('pairUrlBox'),
+        copyUrlBtn: document.getElementById('copyUrlBtn'),
+        openLocalPadLink: document.getElementById('openLocalPadLink'),
+        rotateTokenBtn: document.getElementById('rotateTokenBtn'),
+        autoSwitchToggle: document.getElementById('autoSwitchToggle'),
+        hapticsToggle: document.getElementById('hapticsToggle'),
+        holdDurationInput: document.getElementById('holdDurationInput'),
+        previewHeading: document.getElementById('previewHeading'),
+        previewGrid: document.getElementById('previewGrid'),
+        testTileBtn: document.getElementById('testTileBtn'),
+        auditCount: document.getElementById('auditCount'),
+        auditList: document.getElementById('auditList'),
+        slotBadge: document.getElementById('slotBadge'),
+        tileLabel: document.getElementById('tileLabel'),
+        tileSubtitle: document.getElementById('tileSubtitle'),
+        iconSearch: document.getElementById('iconSearch'),
+        svgIconGrid: document.getElementById('svgIconGrid'),
+        emojiInput: document.getElementById('emojiInput'),
+        emojiGrid: document.getElementById('emojiGrid'),
+        imageFileInput: document.getElementById('imageFileInput'),
+        colorSwatches: document.getElementById('colorSwatches'),
+        actionTypeSelect: document.getElementById('actionTypeSelect'),
+        actionFields: document.getElementById('actionFields'),
+        tileHoldToggle: document.getElementById('tileHoldToggle'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg, kind = '') {
+        el.toast.textContent = msg;
+        el.toast.className = 'toast show' + (kind ? ' ' + kind : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.toast.className = 'toast'; }, 2600);
+      }
+
+      function markDirty(flag = true) {
+        state.dirty = flag;
+        el.dirtyBadge.style.display = flag ? 'inline-block' : 'none';
+      }
+
+      function curPage() { return state.config.pages[state.pageIndex]; }
+      function curTile() { return curPage().tiles[state.tileIndex]; }
+
+      function renderPairing() {
+        if (!state.pairing) return;
+        el.qrBox.innerHTML = state.pairing.qrSvg;
+        el.pairUrlBox.textContent = state.pairing.url;
+        el.openLocalPadLink.href = `http://127.0.0.1:${state.pairing.port}/?token=${encodeURIComponent(state.pairing.token)}`;
+
+        el.ifaceSelect.innerHTML = '';
+        (state.pairing.interfaces || []).forEach(iface => {
+          const opt = document.createElement('option');
+          opt.value = iface.ip;
+          opt.textContent = iface.label;
+          if (iface.ip === state.pairing.selectedIp) opt.selected = true;
+          el.ifaceSelect.appendChild(opt);
+        });
+        // Always include localhost option for Android USB adb reverse
+        const adbOpt = document.createElement('option');
+        adbOpt.value = '127.0.0.1';
+        adbOpt.textContent = 'USB adb reverse (127.0.0.1)';
+        if (state.pairing.selectedIp === '127.0.0.1') adbOpt.selected = true;
+        el.ifaceSelect.appendChild(adbOpt);
+      }
+
+      function renderRecentApps() {
+        el.recentAppsChips.innerHTML = '';
+        state.recentApps.forEach(proc => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mini-chip';
+          b.textContent = `+ ${proc}`;
+          b.addEventListener('click', () => {
+            const page = curPage();
+            if (!page.matchApps.includes(proc)) {
+              page.matchApps.push(proc);
+              el.matchAppsInput.value = page.matchApps.join(', ');
+              markDirty();
+              renderPagesList();
+            }
+          });
+          el.recentAppsChips.appendChild(b);
+        });
+      }
+
+      function renderPagesList() {
+        el.pageList.innerHTML = '';
+        state.config.pages.forEach((p, idx) => {
+          const item = document.createElement('div');
+          item.className = 'page-item' + (idx === state.pageIndex ? ' active' : '');
+          item.innerHTML = `
+            <div>
+              <div class="page-item-name">${escapeHtml(p.name)}</div>
+              <div class="page-item-apps">${p.matchApps.length ? 'Auto: ' + escapeHtml(p.matchApps.join(', ')) : 'Default / Manual'}</div>
+            </div>
+            <span class="badge">#${idx + 1}</span>
+          `;
+          item.addEventListener('click', () => {
+            state.pageIndex = idx;
+            state.tileIndex = 0;
+            renderAll();
+          });
+          el.pageList.appendChild(item);
+        });
+
+        const page = curPage();
+        el.pageNameInput.value = page.name;
+        el.matchAppsInput.value = (page.matchApps || []).join(', ');
+        el.deletePageBtn.disabled = state.config.pages.length <= 1;
+        el.previewHeading.textContent = `3×3 Preview — ${page.name}`;
+      }
+
+      function renderPreviewGrid() {
+        const page = curPage();
+        el.previewGrid.innerHTML = '';
+        page.tiles.forEach((tile, idx) => {
+          const card = document.createElement('div');
+          card.className = 'keycap' + (idx === state.tileIndex ? ' selected' : '');
+          card.style.setProperty('--accent', tile.color || '#38bdf8');
+          card.draggable = true;
+          card.innerHTML = `
+            ${tile.holdToConfirm ? '<span class="hold-tag">HOLD</span>' : ''}
+            <div class="key-icon">${renderTileIconHtml(tile)}</div>
+            <div class="key-label">${escapeHtml(tile.label)}</div>
+            <div class="key-sub">${escapeHtml(tile.subtitle)}</div>
+          `;
+          card.addEventListener('click', () => {
+            state.tileIndex = idx;
+            state.recordingHotkey = false;
+            renderPreviewGrid();
+            renderInspector();
+          });
+          card.addEventListener('dragstart', () => { state.dragSourceIndex = idx; });
+          card.addEventListener('dragover', (e) => { e.preventDefault(); card.classList.add('drag-over'); });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const from = state.dragSourceIndex;
+            if (from === null || from === idx) return;
+            const tmp = page.tiles[from];
+            page.tiles[from] = page.tiles[idx];
+            page.tiles[idx] = tmp;
+            state.tileIndex = idx;
+            state.dragSourceIndex = null;
+            markDirty();
+            renderPreviewGrid();
+            renderInspector();
+            showToast('Swapped tiles');
+          });
+          el.previewGrid.appendChild(card);
+        });
+      }
+
+      function setIconTab(tabName) {
+        document.querySelectorAll('[data-icon-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.iconTab === tabName);
+        });
+        document.getElementById('iconTabSvg').style.display = tabName === 'svg' ? 'block' : 'none';
+        document.getElementById('iconTabEmoji').style.display = tabName === 'emoji' ? 'block' : 'none';
+        document.getElementById('iconTabImage').style.display = tabName === 'image' ? 'block' : 'none';
+      }
+
+      function renderSvgPicker() {
+        const tile = curTile();
+        const q = el.iconSearch.value.trim().toLowerCase();
+        el.svgIconGrid.innerHTML = '';
+        Object.keys(ICONS)
+          .filter(name => !q || name.includes(q))
+          .forEach(name => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'icon-opt' + (tile.iconType === 'svg' && tile.icon === name ? ' active' : '');
+            btn.title = name;
+            btn.innerHTML = renderSvgIcon(name, tile.iconType === 'svg' && tile.icon === name ? tile.color : '#cbd5e1');
+            btn.addEventListener('click', () => {
+              tile.iconType = 'svg';
+              tile.icon = name;
+              markDirty();
+              renderPreviewGrid();
+              renderSvgPicker();
+            });
+            el.svgIconGrid.appendChild(btn);
+          });
+      }
+
+      function renderEmojiPicker() {
+        const tile = curTile();
+        el.emojiInput.value = tile.iconType === 'emoji' ? tile.icon : '';
+        el.emojiGrid.innerHTML = '';
+        EMOJIS.forEach(em => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'icon-opt' + (tile.iconType === 'emoji' && tile.icon === em ? ' active' : '');
+          btn.textContent = em;
+          btn.style.fontSize = '1.15rem';
+          btn.addEventListener('click', () => {
+            tile.iconType = 'emoji';
+            tile.icon = em;
+            el.emojiInput.value = em;
+            markDirty();
+            renderPreviewGrid();
+            renderEmojiPicker();
+          });
+          el.emojiGrid.appendChild(btn);
+        });
+      }
+
+      function renderColorSwatches() {
+        const tile = curTile();
+        el.colorSwatches.innerHTML = '';
+        SWATCHES.forEach(hex => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (tile.color.toLowerCase() === hex ? ' active' : '');
+          b.style.background = hex;
+          b.addEventListener('click', () => {
+            tile.color = hex;
+            markDirty();
+            renderPreviewGrid();
+            renderColorSwatches();
+            renderSvgPicker();
+          });
+          el.colorSwatches.appendChild(b);
+        });
+        const custom = document.createElement('input');
+        custom.type = 'color';
+        custom.value = tile.color || '#38bdf8';
+        custom.style.width = '28px';
+        custom.style.height = '26px';
+        custom.style.border = 'none';
+        custom.style.background = 'transparent';
+        custom.addEventListener('input', () => {
+          tile.color = custom.value;
+          markDirty();
+          renderPreviewGrid();
+        });
+        el.colorSwatches.appendChild(custom);
+      }
+
+      function defaultActionForType(type) {
+        switch (type) {
+          case 'hotkey': return { type: 'hotkey', keys: ['ctrl', 'c'] };
+          case 'media': return { type: 'media', command: 'play_pause' };
+          case 'launch_app': return { type: 'launch_app', target: 'code', args: [], cwd: '' };
+          case 'close_app': return { type: 'close_app', mode: 'active', processName: '' };
+          case 'git_workflow': return { type: 'git_workflow', operation: 'commit_push', repoPath: '', defaultMessage: 'wip: quick update', promptMessage: true };
+          case 'macro': return { type: 'macro', steps: [{ kind: 'hotkey', keys: ['ctrl', 's'] }, { kind: 'delay', ms: 120 }] };
+          case 'shell': return { type: 'shell', program: 'git', args: ['status', '-s'], cwd: '' };
+          case 'snippet': return { type: 'snippet', text: '', pressEnter: false };
+          case 'open_url': return { type: 'open_url', url: 'https://github.com' };
+          case 'switch_page': return { type: 'switch_page', targetPageId: state.config.pages[0].id };
+          default: return { type: 'hotkey', keys: [] };
+        }
+      }
+
+      function renderActionFields() {
+        const tile = curTile();
+        const a = tile.action;
+        el.actionFields.innerHTML = '';
+
+        if (a.type === 'hotkey') {
+          const keysStr = (a.keys || []).join('+');
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Key Combination</label>
+              <div class="recorder-box">
+                <input type="text" id="hotkeyText" value="${escapeHtml(keysStr)}" placeholder="e.g. ctrl+shift+p">
+                <button type="button" class="btn sm recorder-btn ${state.recordingHotkey ? 'recording' : ''}" id="recordBtn">
+                  ${state.recordingHotkey ? 'Press Keys...' : 'Record'}
+                </button>
+              </div>
+              <div class="hint-line" style="text-align:left;">Click Record, then press your shortcut on your keyboard.</div>
+            </div>
+          `;
+          const hkInput = document.getElementById('hotkeyText');
+          const recBtn = document.getElementById('recordBtn');
+          hkInput.addEventListener('input', () => {
+            a.keys = hkInput.value.split('+').map(s => s.trim().toLowerCase()).filter(Boolean);
+            markDirty();
+          });
+          recBtn.addEventListener('click', () => {
+            state.recordingHotkey = !state.recordingHotkey;
+            renderActionFields();
+          });
+          return;
+        }
+
+        if (a.type === 'media') {
+          const opts = [
+            ['vol_up', 'Volume Up'],
+            ['vol_down', 'Volume Down'],
+            ['mute', 'Mute / Unmute'],
+            ['play_pause', 'Play / Pause'],
+            ['next', 'Next Track'],
+            ['prev', 'Previous Track'],
+            ['stop', 'Stop Media'],
+            ['screenshot', 'Screenshot (Win+Shift+S)'],
+            ['lock', 'Lock PC (LockWorkStation)']
+          ];
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>System / Media Action</label>
+              <select id="mediaCmdSelect">
+                ${opts.map(([v, lbl]) => `<option value="${v}" ${a.command === v ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          `;
+          document.getElementById('mediaCmdSelect').addEventListener('change', (e) => {
+            a.command = e.target.value;
+            markDirty();
+          });
+          return;
+        }
+
+        if (a.type === 'launch_app') {
+          const argsStr = Array.isArray(a.args) ? a.args.join(' ') : (a.args || '');
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>App Command or Full .exe Path</label>
+              <input type="text" id="launchTarget" value="${escapeHtml(a.target || '')}" placeholder="e.g. code, wt, chrome, C:\\Path\\app.exe">
+              <div class="chip-row" style="margin-top:4px;">
+                ${[['VS Code', 'code'], ['Terminal', 'wt'], ['Chrome', 'chrome'], ['Edge', 'msedge'], ['Explorer', 'explorer'], ['Calc', 'calc']].map(([n, cmd]) => `<button type="button" class="mini-chip" data-preset="${cmd}">${n}</button>`).join('')}
+              </div>
+            </div>
+            <div class="field">
+              <label>Optional Arguments</label>
+              <input type="text" id="launchArgs" value="${escapeHtml(argsStr)}" placeholder="e.g. C:\\Projects">
+            </div>
+            <div class="field">
+              <label>Working Folder (Optional)</label>
+              <input type="text" id="launchCwd" value="${escapeHtml(a.cwd || '')}" placeholder="C:\\Projects">
+            </div>
+          `;
+          document.getElementById('launchTarget').addEventListener('input', (e) => { a.target = e.target.value; markDirty(); });
+          document.getElementById('launchArgs').addEventListener('input', (e) => { a.args = e.target.value.trim() ? e.target.value.trim().split(/\s+/) : []; markDirty(); });
+          document.getElementById('launchCwd').addEventListener('input', (e) => { a.cwd = e.target.value; markDirty(); });
+          el.actionFields.querySelectorAll('[data-preset]').forEach(b => {
+            b.addEventListener('click', () => {
+              a.target = b.dataset.preset;
+              document.getElementById('launchTarget').value = a.target;
+              markDirty();
+            });
+          });
+          return;
+        }
+
+        if (a.type === 'close_app') {
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Close Target</label>
+              <select id="closeModeSelect">
+                <option value="active" ${a.mode !== 'process' ? 'selected' : ''}>Currently Active Window (Graceful WM_CLOSE)</option>
+                <option value="process" ${a.mode === 'process' ? 'selected' : ''}>Specific Process Name</option>
+              </select>
+            </div>
+            <div class="field" id="closeProcWrap" style="display:${a.mode === 'process' ? 'flex' : 'none'};">
+              <label>Process Name</label>
+              <input type="text" id="closeProcInput" value="${escapeHtml(a.processName || '')}" placeholder="e.g. notepad.exe, Spotify.exe">
+            </div>
+          `;
+          document.getElementById('closeModeSelect').addEventListener('change', (e) => {
+            a.mode = e.target.value;
+            document.getElementById('closeProcWrap').style.display = a.mode === 'process' ? 'flex' : 'none';
+            markDirty();
+          });
+          document.getElementById('closeProcInput').addEventListener('input', (e) => { a.processName = e.target.value; markDirty(); });
+          return;
+        }
+
+        if (a.type === 'git_workflow') {
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Git Operation</label>
+              <select id="gitOpSelect">
+                <option value="status" ${a.operation === 'status' ? 'selected' : ''}>Git Status (Branch + Changed Count)</option>
+                <option value="pull" ${a.operation === 'pull' ? 'selected' : ''}>Git Pull (--ff-only)</option>
+                <option value="commit_push" ${a.operation === 'commit_push' ? 'selected' : ''}>Git Add + Commit &amp; Push</option>
+                <option value="push" ${a.operation === 'push' ? 'selected' : ''}>Git Push Only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Local Git Repository Folder</label>
+              <input type="text" id="gitRepoInput" value="${escapeHtml(a.repoPath || '')}" placeholder="e.g. C:\\Projects\\my-app">
+            </div>
+            <div id="gitCommitOpts" style="display:${a.operation === 'commit_push' ? 'flex' : 'none'};flex-direction:column;gap:8px;">
+              <div class="field">
+                <label>Default Commit Message</label>
+                <input type="text" id="gitDefaultMsg" value="${escapeHtml(a.defaultMessage || 'wip: quick update')}">
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="gitPromptToggle" ${a.promptMessage !== false ? 'checked' : ''}>
+                Prompt for commit message on phone (with 1-tap default)
+              </label>
+            </div>
+          `;
+          document.getElementById('gitOpSelect').addEventListener('change', (e) => {
+            a.operation = e.target.value;
+            document.getElementById('gitCommitOpts').style.display = a.operation === 'commit_push' ? 'flex' : 'none';
+            markDirty();
+          });
+          document.getElementById('gitRepoInput').addEventListener('input', (e) => { a.repoPath = e.target.value; markDirty(); });
+          document.getElementById('gitDefaultMsg').addEventListener('input', (e) => { a.defaultMessage = e.target.value; markDirty(); });
+          document.getElementById('gitPromptToggle').addEventListener('change', (e) => { a.promptMessage = e.target.checked; markDirty(); });
+          return;
+        }
+
+        if (a.type === 'macro') {
+          if (!Array.isArray(a.steps)) a.steps = [];
+          const wrap = document.createElement('div');
+          wrap.className = 'field';
+          wrap.innerHTML = `<label>Macro Steps (in order)</label>`;
+          a.steps.forEach((step, sIdx) => {
+            const row = document.createElement('div');
+            row.className = 'macro-step';
+            const val = step.kind === 'hotkey' ? (step.keys || []).join('+') : step.kind === 'delay' ? String(step.ms || 100) : (step.text || '');
+            row.innerHTML = `
+              <select data-kind>
+                <option value="hotkey" ${step.kind === 'hotkey' ? 'selected' : ''}>Hotkey</option>
+                <option value="text" ${step.kind === 'text' ? 'selected' : ''}>Text</option>
+                <option value="delay" ${step.kind === 'delay' ? 'selected' : ''}>Delay ms</option>
+              </select>
+              <input type="text" data-val value="${escapeHtml(val)}" placeholder="${step.kind === 'hotkey' ? 'ctrl+s' : step.kind === 'delay' ? '150' : 'Text to type'}">
+              <button type="button" class="btn sm danger" data-del style="padding:4px 0;">×</button>
+            `;
+            row.querySelector('[data-kind]').addEventListener('change', (e) => {
+              const k = e.target.value;
+              a.steps[sIdx] = k === 'hotkey' ? { kind: 'hotkey', keys: [] } : k === 'delay' ? { kind: 'delay', ms: 150 } : { kind: 'text', text: '' };
+              markDirty();
+              renderActionFields();
+            });
+            row.querySelector('[data-val]').addEventListener('input', (e) => {
+              const v = e.target.value;
+              if (step.kind === 'hotkey') step.keys = v.split('+').map(x => x.trim().toLowerCase()).filter(Boolean);
+              else if (step.kind === 'delay') step.ms = parseInt(v, 10) || 0;
+              else step.text = v;
+              markDirty();
+            });
+            row.querySelector('[data-del]').addEventListener('click', () => {
+              a.steps.splice(sIdx, 1);
+              markDirty();
+              renderActionFields();
+            });
+            wrap.appendChild(row);
+          });
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn sm';
+          addBtn.textContent = '+ Add Macro Step';
+          addBtn.addEventListener('click', () => {
+            a.steps.push({ kind: 'hotkey', keys: ['ctrl', 's'] });
+            markDirty();
+            renderActionFields();
+          });
+          wrap.appendChild(addBtn);
+          el.actionFields.appendChild(wrap);
+          return;
+        }
+
+        if (a.type === 'shell') {
+          const argsStr = Array.isArray(a.args) ? a.args.join(' ') : (a.args || '');
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Executable / Program (shell=False safe)</label>
+              <input type="text" id="shellProg" value="${escapeHtml(a.program || '')}" placeholder="e.g. git, python, npm">
+            </div>
+            <div class="field">
+              <label>Arguments</label>
+              <input type="text" id="shellArgs" value="${escapeHtml(argsStr)}" placeholder="e.g. status --short">
+            </div>
+            <div class="field">
+              <label>Working Directory</label>
+              <input type="text" id="shellCwd" value="${escapeHtml(a.cwd || '')}" placeholder="C:\\Projects\\my-app">
+            </div>
+          `;
+          document.getElementById('shellProg').addEventListener('input', (e) => { a.program = e.target.value; markDirty(); });
+          document.getElementById('shellArgs').addEventListener('input', (e) => { a.args = e.target.value; markDirty(); });
+          document.getElementById('shellCwd').addEventListener('input', (e) => { a.cwd = e.target.value; markDirty(); });
+          return;
+        }
+
+        if (a.type === 'snippet') {
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Text to Type into Focused Window</label>
+              <textarea id="snippetText" placeholder="Text or terminal command...">${escapeHtml(a.text || '')}</textarea>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="snippetEnter" ${a.pressEnter ? 'checked' : ''}>
+              Press Enter after typing
+            </label>
+          `;
+          document.getElementById('snippetText').addEventListener('input', (e) => { a.text = e.target.value; markDirty(); });
+          document.getElementById('snippetEnter').addEventListener('change', (e) => { a.pressEnter = e.target.checked; markDirty(); });
+          return;
+        }
+
+        if (a.type === 'open_url') {
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>URL (http:// or https://)</label>
+              <input type="url" id="openUrlInput" value="${escapeHtml(a.url || '')}" placeholder="https://github.com">
+            </div>
+          `;
+          document.getElementById('openUrlInput').addEventListener('input', (e) => { a.url = e.target.value; markDirty(); });
+          return;
+        }
+
+        if (a.type === 'switch_page') {
+          el.actionFields.innerHTML = `
+            <div class="field">
+              <label>Jump to Page</label>
+              <select id="switchPageSelect">
+                ${state.config.pages.map(p => `<option value="${escapeHtml(p.id)}" ${a.targetPageId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+              </select>
+            </div>
+          `;
+          document.getElementById('switchPageSelect').addEventListener('change', (e) => { a.targetPageId = e.target.value; markDirty(); });
+        }
+      }
+
+      function renderInspector() {
+        const tile = curTile();
+        el.slotBadge.textContent = `Slot ${state.tileIndex + 1} of 9`;
+        el.tileLabel.value = tile.label || '';
+        el.tileSubtitle.value = tile.subtitle || '';
+        el.tileHoldToggle.checked = !!tile.holdToConfirm;
+        el.actionTypeSelect.value = (tile.action && tile.action.type) || 'hotkey';
+        setIconTab(tile.iconType || 'svg');
+        renderSvgPicker();
+        renderEmojiPicker();
+        renderColorSwatches();
+        renderActionFields();
+      }
+
+      function renderAuditLog() {
+        el.auditCount.textContent = `${state.auditLog.length} event${state.auditLog.length === 1 ? '' : 's'}`;
+        if (!state.auditLog.length) {
+          el.auditList.innerHTML = '<div class="hint-line">No taps recorded yet. Tap a tile on your phone or click "Test Selected Key".</div>';
+          return;
+        }
+        el.auditList.innerHTML = state.auditLog.map(e => `
+          <div class="audit-row">
+            <span class="audit-time">${escapeHtml(e.time)}</span>
+            <span style="color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(e.source)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <strong>${escapeHtml(e.tile)}</strong> · <span class="${e.ok ? 'audit-ok' : 'audit-err'}">${e.ok ? '✓' : '✗'} ${escapeHtml(e.message)}</span>
+            </span>
+            <span class="badge">${e.ms} ms</span>
+          </div>
+        `).join('');
+      }
+
+      function renderSettings() {
+        const s = state.config.settings || {};
+        el.autoSwitchToggle.checked = s.autoSwitch !== false;
+        el.hapticsToggle.checked = s.haptics !== false;
+        el.holdDurationInput.value = s.holdDurationMs || 550;
+      }
+
+      function renderAll() {
+        renderPagesList();
+        renderPreviewGrid();
+        renderInspector();
+        renderSettings();
+        renderRecentApps();
+        renderAuditLog();
+      }
+
+      // Global Hotkey Recorder Listener
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !state.recordingHotkey) {
+          e.preventDefault();
+          saveConfig();
+          return;
+        }
+        if (!state.recordingHotkey) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const rawKey = e.key;
+        if (['Control', 'Shift', 'Alt', 'Meta'].includes(rawKey)) return;
+
+        const combo = [];
+        if (e.ctrlKey) combo.push('ctrl');
+        if (e.shiftKey) combo.push('shift');
+        if (e.altKey) combo.push('alt');
+        if (e.metaKey) combo.push('win');
+
+        const mapKey = {
+          ' ': 'space',
+          'Escape': 'esc',
+          'Enter': 'enter',
+          'Backspace': 'backspace',
+          'Delete': 'delete',
+          'ArrowUp': 'up',
+          'ArrowDown': 'down',
+          'ArrowLeft': 'left',
+          'ArrowRight': 'right',
+          'Tab': 'tab'
+        };
+        const mainKey = mapKey[rawKey] || rawKey.toLowerCase();
+        combo.push(mainKey);
+
+        curTile().action.keys = combo;
+        state.recordingHotkey = false;
+        markDirty();
+        renderActionFields();
+        showToast(`Recorded: ${combo.join('+')}`, 'ok');
+      }, true);
+
+      // Event Bindings
+      el.tileLabel.addEventListener('input', () => { curTile().label = el.tileLabel.value; markDirty(); renderPreviewGrid(); });
+      el.tileSubtitle.addEventListener('input', () => { curTile().subtitle = el.tileSubtitle.value; markDirty(); renderPreviewGrid(); });
+      el.tileHoldToggle.addEventListener('change', () => { curTile().holdToConfirm = el.tileHoldToggle.checked; markDirty(); renderPreviewGrid(); });
+      el.iconSearch.addEventListener('input', renderSvgPicker);
+      el.emojiInput.addEventListener('input', () => {
+        const val = el.emojiInput.value.trim();
+        if (!val) return;
+        curTile().iconType = 'emoji';
+        curTile().icon = val;
+        markDirty();
+        renderPreviewGrid();
+      });
+
+      document.querySelectorAll('[data-icon-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setIconTab(btn.dataset.iconTab));
+      });
+
+      // Client-side resize & compress uploaded custom tile images to 128x128
+      el.imageFileInput.addEventListener('change', () => {
+        const file = el.imageFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.min(128 / img.width, 128 / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (128 - w) / 2, (128 - h) / 2, w, h);
+            let dataUrl = canvas.toDataURL('image/webp', 0.88);
+            if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/png');
+            curTile().iconType = 'image';
+            curTile().icon = dataUrl;
+            markDirty();
+            renderPreviewGrid();
+            showToast('Custom icon applied', 'ok');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        el.imageFileInput.value = '';
+      });
+
+      el.actionTypeSelect.addEventListener('change', () => {
+        curTile().action = defaultActionForType(el.actionTypeSelect.value);
+        state.recordingHotkey = false;
+        markDirty();
+        renderActionFields();
+      });
+
+      el.pageNameInput.addEventListener('input', () => {
+        curPage().name = el.pageNameInput.value;
+        markDirty();
+        renderPagesList();
+      });
+      el.matchAppsInput.addEventListener('input', () => {
+        curPage().matchApps = el.matchAppsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        markDirty();
+        renderPagesList();
+      });
+
+      el.addPageBtn.addEventListener('click', () => {
+        const idx = state.config.pages.length + 1;
+        const pid = `page_${Date.now().toString(36)}`;
+        const tiles = Array.from({ length: 9 }, (_, i) => ({
+          id: `${pid}_t${i + 1}`,
+          label: `Key ${i + 1}`,
+          subtitle: 'Unassigned',
+          iconType: 'svg',
+          icon: 'zap',
+          color: SWATCHES[i % SWATCHES.length],
+          holdToConfirm: false,
+          action: { type: 'hotkey', keys: [] }
+        }));
+        state.config.pages.push({ id: pid, name: `Page ${idx}`, matchApps: [], tiles });
+        state.pageIndex = state.config.pages.length - 1;
+        state.tileIndex = 0;
+        markDirty();
+        renderAll();
+      });
+
+      el.deletePageBtn.addEventListener('click', () => {
+        if (state.config.pages.length <= 1) return;
+        if (!confirm(`Delete page "${curPage().name}"?`)) return;
+        state.config.pages.splice(state.pageIndex, 1);
+        state.pageIndex = Math.max(0, state.pageIndex - 1);
+        state.tileIndex = 0;
+        markDirty();
+        renderAll();
+      });
+
+      el.autoSwitchToggle.addEventListener('change', () => { state.config.settings.autoSwitch = el.autoSwitchToggle.checked; markDirty(); });
+      el.hapticsToggle.addEventListener('change', () => { state.config.settings.haptics = el.hapticsToggle.checked; markDirty(); });
+      el.holdDurationInput.addEventListener('input', () => { state.config.settings.holdDurationMs = parseInt(el.holdDurationInput.value, 10) || 550; markDirty(); });
+
+      async function saveConfig() {
+        const res = await fetch('/api/admin/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-KISSMatrix-Studio': '1' },
+          body: JSON.stringify(state.config)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Save failed', 'err');
+          return;
+        }
+        state.config = data.config;
+        markDirty(false);
+        renderAll();
+        showToast(`Saved & pushed to ${data.pushedPhones} phone(s)`, 'ok');
+      }
+
+      el.saveBtn.addEventListener('click', saveConfig);
+
+      el.resetBtn.addEventListener('click', async () => {
+        if (!confirm('Reset all pages and tiles back to the 3 starter pages?')) return;
+        const res = await fetch('/api/admin/reset', {
+          method: 'POST',
+          headers: { 'X-KISSMatrix-Studio': '1' }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.config = data.config;
+          state.pageIndex = 0;
+          state.tileIndex = 0;
+          markDirty(false);
+          renderAll();
+          showToast('Reset to starter deck', 'ok');
+        }
+      });
+
+      el.ifaceSelect.addEventListener('change', async () => {
+        const res = await fetch(`/api/admin/qr?ip=${encodeURIComponent(el.ifaceSelect.value)}`);
+        state.pairing = await res.json();
+        renderPairing();
+      });
+
+      el.copyUrlBtn.addEventListener('click', async () => {
+        if (!state.pairing) return;
+        await navigator.clipboard.writeText(state.pairing.url);
+        showToast('Pairing URL copied', 'ok');
+      });
+
+      el.rotateTokenBtn.addEventListener('click', async () => {
+        if (!confirm('Rotate pairing token? Currently connected phones will be disconnected until they scan the new QR code.')) return;
+        const ip = el.ifaceSelect.value || '';
+        const res = await fetch(`/api/admin/rotate-token?ip=${encodeURIComponent(ip)}`, {
+          method: 'POST',
+          headers: { 'X-KISSMatrix-Studio': '1' }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.pairing = data.pairing;
+          renderPairing();
+          showToast('Token rotated — scan new QR', 'ok');
+        }
+      });
+
+      el.testTileBtn.addEventListener('click', async () => {
+        if (state.dirty) await saveConfig();
+        const res = await fetch('/api/admin/test-tile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-KISSMatrix-Studio': '1' },
+          body: JSON.stringify({ pageId: curPage().id, tileId: curTile().id })
+        });
+        const data = await res.json();
+        showToast((data.ok ? '✓ ' : '✗ ') + (data.message || ''), data.ok ? 'ok' : 'err');
+      });
+
+      function connectStudioWs() {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${proto}//${location.host}/ws/studio`);
+        ws.addEventListener('message', (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch (_) { return; }
+          if (msg.type === 'status') {
+            const n = msg.connectedPhones || 0;
+            el.phoneCountBadge.textContent = `${n} Phone${n === 1 ? '' : 's'} Connected`;
+            el.phoneCountBadge.className = 'badge' + (n > 0 ? ' ok' : '');
+            el.activeAppBadge.textContent = `Active App: ${msg.activeProcess || '—'}`;
+            state.recentApps = msg.recentApps || [];
+            renderRecentApps();
+          } else if (msg.type === 'audit' && msg.entry) {
+            state.auditLog.unshift(msg.entry);
+            if (state.auditLog.length > 60) state.auditLog.pop();
+            renderAuditLog();
+          }
+        });
+        ws.addEventListener('close', () => setTimeout(connectStudioWs, 2000));
+      }
+
+      async function boot() {
+        const res = await fetch('/api/admin/state');
+        const data = await res.json();
+        state.config = data.config;
+        state.pairing = data.pairing;
+        state.recentApps = data.recentApps || [];
+        state.auditLog = data.auditLog || [];
+        const n = data.connectedPhones || 0;
+        el.phoneCountBadge.textContent = `${n} Phone${n === 1 ? '' : 's'} Connected`;
+        el.phoneCountBadge.className = 'badge' + (n > 0 ? ' ok' : '');
+        el.activeAppBadge.textContent = `Active App: ${data.activeProcess || '—'}`;
+        renderPairing();
+        renderAll();
+        connectStudioWs();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
