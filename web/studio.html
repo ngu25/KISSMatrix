@@ -1085,7 +1085,7 @@
               <label>App Command or Full .exe Path</label>
               <input type="text" id="launchTarget" value="${escapeHtml(a.target || '')}" placeholder="e.g. code, wt, chrome, C:\\Path\\app.exe">
               <div class="chip-row" style="margin-top:4px;">
-                ${[['VS Code', 'code'], ['Terminal', 'wt'], ['Chrome', 'chrome'], ['Edge', 'msedge'], ['Explorer', 'explorer'], ['Calc', 'calc']].map(([n, cmd]) => `<button type="button" class="mini-chip" data-preset="${cmd}">${n}</button>`).join('')}
+                ${[['VS Code', 'code'], ['Terminal', 'terminal'], ['Camera', 'camera'], ['Chrome', 'chrome'], ['Edge', 'msedge'], ['Explorer', 'explorer']].map(([n, cmd]) => `<button type="button" class="mini-chip" data-preset="${cmd}">${n}</button>`).join('')}
               </div>
             </div>
             <div class="field">

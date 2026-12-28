@@ -124,10 +124,39 @@ def _execute_git_workflow(action: dict[str, Any], prompt_value: str | None) -> A
     return ActionResult(False, f"Unsupported git operation: {op}")
 
 
+def _resolve_cross_platform_alias(target: str) -> str | None:
+    """Resolve OS-agnostic launch aliases ('terminal', 'camera') to native system apps."""
+    key = target.strip().lower()
+    sys_name = platform.system()
+    if key == "terminal":
+        if sys_name == "Windows":
+            return "wt" if shutil.which("wt") else "powershell.exe"
+        if sys_name == "Darwin":
+            return "Terminal"
+        for cand in ("x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "kitty", "alacritty", "xterm"):
+            if shutil.which(cand):
+                return cand
+        return None
+    if key == "camera":
+        if sys_name == "Windows":
+            return "microsoft.windows.camera:"
+        if sys_name == "Darwin":
+            return "Photo Booth"
+        for cand in ("snapshot", "cheese", "kamoso", "guvcview"):
+            if shutil.which(cand):
+                return cand
+        return None
+    return target
+
+
 def _execute_launch_app(action: dict[str, Any]) -> ActionResult:
-    target = str(action.get("target") or "").strip()
-    if not target:
+    raw_target = str(action.get("target") or "").strip()
+    if not raw_target:
         return ActionResult(False, "No app target configured")
+
+    target = _resolve_cross_platform_alias(raw_target)
+    if not target:
+        return ActionResult(False, f"No {raw_target} app found on this OS")
 
     raw_args = action.get("args")
     if isinstance(raw_args, str):
@@ -139,6 +168,13 @@ def _execute_launch_app(action: dict[str, Any]) -> ActionResult:
 
     cwd_raw = str(action.get("cwd") or "").strip()
     cwd = str(Path(cwd_raw).expanduser()) if cwd_raw and Path(cwd_raw).expanduser().is_dir() else None
+
+    if IS_WINDOWS and target.endswith(":") and not args:
+        try:
+            os.startfile(target)  # type: ignore[attr-defined]
+            return ActionResult(True, f"Opened {raw_target}")
+        except OSError as exc:
+            return ActionResult(False, f"Could not open '{raw_target}': {exc.strerror or exc}")
 
     resolved = shutil.which(target) or (target if Path(target).exists() else None)
 
