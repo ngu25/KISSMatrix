@@ -440,6 +440,105 @@
     .step-pill strong { color: var(--cyan); display: block; margin-bottom: 3px; }
     .step-pill span { color: var(--muted); font-size: 0.8rem; }
 
+    /* Request Form Section */
+    .req-box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .req-type-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+    .req-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .req-tab:hover { color: var(--text); }
+    .req-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+    .req-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 14px;
+    }
+    .req-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .req-field label {
+      font-size: 0.8rem;
+      font-weight: 650;
+      color: #cbd5e1;
+    }
+    .req-field input,
+    .req-field select,
+    .req-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #0a0e15;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .req-field input:focus,
+    .req-field select:focus,
+    .req-field textarea:focus {
+      border-color: var(--cyan);
+    }
+    .req-field textarea {
+      min-height: 108px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .req-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+    .req-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .req-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .req-hint a { color: #7dd3fc; text-decoration: none; }
+    .req-hint a:hover { text-decoration: underline; }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
@@ -462,7 +561,7 @@
       .hero-grid, .demo-grid { grid-template-columns: 1fr; }
       .hero { padding: 38px 0 48px; }
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .grid-3, .install-steps { grid-template-columns: 1fr; }
+      .grid-3, .install-steps, .req-row { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       .demo-chassis { max-width: 360px; margin: 0 auto; }
     }
@@ -487,6 +586,7 @@
         <a href="#workflows">Use Cases</a>
         <a href="#install">Quick Start</a>
         <a href="#security">Security</a>
+        <a href="#request">Request</a>
       </div>
       <a class="btn sm primary" href="https://github.com/ngu25/KISSMatrix" target="_blank" rel="noopener">
         GitHub · v0.2.2
@@ -667,6 +767,51 @@
     </div>
   </section>
 
+  <section id="request" style="padding-top:24px;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Request a Template or Feature</h2>
+        <p>KiCad, VS Code, Video Editing, Figma, Meetings, and 3D CAD already ship built-in. Missing your favorite tool or shortcut workflow? Suggest it below.</p>
+      </div>
+
+      <form class="req-box" id="requestForm">
+        <div class="req-type-tabs" role="tablist" aria-label="Request Type">
+          <button type="button" class="req-tab active" role="tab" data-req-type="template">New Template</button>
+          <button type="button" class="req-tab" role="tab" data-req-type="feature">Feature Request</button>
+        </div>
+
+        <div class="req-row">
+          <div class="req-field">
+            <label for="reqTitle" id="reqTitleLabel">App or Tool Name</label>
+            <input type="text" id="reqTitle" maxlength="80" required placeholder="e.g. Blender, OBS Studio, Notion, Altium...">
+          </div>
+          <div class="req-field">
+            <label for="reqOs">Platform</label>
+            <select id="reqOs">
+              <option value="All Platforms">All Platforms</option>
+              <option value="Windows">Windows</option>
+              <option value="macOS">macOS</option>
+              <option value="Linux">Linux</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="req-field">
+          <label for="reqDetails" id="reqDetailsLabel">Desired 3×3 Keys &amp; Shortcuts</label>
+          <textarea id="reqDetails" maxlength="1500" required placeholder="List up to 9 shortcuts you use most (e.g., Render, Wireframe, Undo, Split, Export)..."></textarea>
+        </div>
+
+        <div class="req-actions">
+          <p class="req-hint">Opens a pre-filled GitHub issue. Already made a page? Use <strong>Export JSON</strong> in Studio and submit a PR to <a href="https://github.com/ngu25/KISSMatrix/tree/main/templates" target="_blank" rel="noopener"><code>templates/</code></a>.</p>
+          <div class="req-btns">
+            <button type="button" class="btn sm" id="copyReqBtn">Copy Markdown</button>
+            <button type="submit" class="btn primary">Submit on GitHub →</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <footer>
     <div class="container footer-inner">
       <div><strong>KISSMatrix</strong> · Keep It Super Simple · Licensed under GNU GPL v3</div>
@@ -781,6 +926,69 @@
           const b = document.getElementById('copyCmdBtn');
           b.textContent = 'Copied!';
           setTimeout(() => { b.textContent = 'Copy Commands'; }, 1600);
+        } catch (_) {}
+      });
+
+      // Request Template / Feature Form
+      let reqType = 'template';
+      const reqTabs = document.querySelectorAll('[data-req-type]');
+      const reqTitleLabel = document.getElementById('reqTitleLabel');
+      const reqTitle = document.getElementById('reqTitle');
+      const reqOs = document.getElementById('reqOs');
+      const reqDetailsLabel = document.getElementById('reqDetailsLabel');
+      const reqDetails = document.getElementById('reqDetails');
+      const reqForm = document.getElementById('requestForm');
+      const copyReqBtn = document.getElementById('copyReqBtn');
+
+      function setReqType(type) {
+        reqType = type === 'feature' ? 'feature' : 'template';
+        reqTabs.forEach(t => t.classList.toggle('active', t.dataset.reqType === reqType));
+        if (reqType === 'template') {
+          reqTitleLabel.textContent = 'App or Tool Name';
+          reqTitle.placeholder = 'e.g. Blender, OBS Studio, Notion, Altium...';
+          reqDetailsLabel.textContent = 'Desired 3×3 Keys & Shortcuts';
+          reqDetails.placeholder = 'List up to 9 shortcuts you use most (e.g., Render, Wireframe, Undo, Split, Export)...';
+        } else {
+          reqTitleLabel.textContent = 'Feature Title';
+          reqTitle.placeholder = 'e.g. Auto-HTTPS pairing, custom grid size, haptic patterns...';
+          reqDetailsLabel.textContent = 'Feature Description & Use Case';
+          reqDetails.placeholder = 'Describe the feature, workflow, or improvement you would like to see...';
+        }
+      }
+
+      reqTabs.forEach(t => t.addEventListener('click', () => setReqType(t.dataset.reqType)));
+
+      function buildRequestPayload() {
+        const titleVal = reqTitle.value.trim();
+        const osVal = reqOs.value;
+        const detailsVal = reqDetails.value.trim();
+        const isTpl = reqType === 'template';
+        const issueTitle = isTpl ? `[Template] ${titleVal}` : `[Feature] ${titleVal}`;
+        const label = isTpl ? 'template-request' : 'enhancement';
+        const body = isTpl
+          ? `### Template Request\n\n- **App / Tool:** ${titleVal}\n- **Platform:** ${osVal}\n\n### Requested 3×3 Keys & Shortcuts\n${detailsVal}\n\n---\n_Submitted via KISSMatrix site_`
+          : `### Feature Request\n\n- **Feature:** ${titleVal}\n- **Platform:** ${osVal}\n\n### Details & Use Case\n${detailsVal}\n\n---\n_Submitted via KISSMatrix site_`;
+        return { issueTitle, label, body };
+      }
+
+      reqForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!reqTitle.value.trim() || !reqDetails.value.trim()) return;
+        const { issueTitle, label, body } = buildRequestPayload();
+        const url = `https://github.com/ngu25/KISSMatrix/issues/new?title=${encodeURIComponent(issueTitle)}&labels=${encodeURIComponent(label)}&body=${encodeURIComponent(body)}`;
+        window.open(url, '_blank', 'noopener');
+      });
+
+      copyReqBtn.addEventListener('click', async () => {
+        if (!reqTitle.value.trim() || !reqDetails.value.trim()) {
+          reqForm.reportValidity();
+          return;
+        }
+        const { issueTitle, body } = buildRequestPayload();
+        try {
+          await navigator.clipboard.writeText(`# ${issueTitle}\n\n${body}`);
+          copyReqBtn.textContent = 'Copied!';
+          setTimeout(() => { copyReqBtn.textContent = 'Copy Markdown'; }, 1600);
         } catch (_) {}
       });
     })();
