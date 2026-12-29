@@ -342,7 +342,47 @@
       font-size: 0.84rem;
       font-weight: 650;
       color: #e2e8f0;
+      background: transparent;
+      border: none;
+      padding: 2px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
     }
+    .page-name:active { background: rgba(255, 255, 255, 0.08); }
+    .page-caret { font-size: 0.68rem; color: var(--muted); }
+
+    .page-jump-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 52dvh;
+      overflow-y: auto;
+    }
+    .page-jump-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid #263042;
+      background: #10141c;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .page-jump-item.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .page-jump-name { font-size: 0.92rem; font-weight: 650; }
+    .page-jump-preview { font-size: 0.72rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    .page-jump-tag { font-size: 0.7rem; font-weight: 650; color: #38bdf8; flex-shrink: 0; }
 
     .page-dots {
       display: flex;
@@ -518,7 +558,7 @@
       <div class="page-bar">
         <button class="nav-btn" id="prevPageBtn" aria-label="Previous page">‹</button>
         <div class="page-center">
-          <span class="page-name" id="pageName">Loading...</span>
+          <button type="button" class="page-name" id="pageName" aria-label="Jump to page">Loading...</button>
           <div class="page-dots" id="pageDots"></div>
         </div>
         <button class="nav-btn" id="nextPageBtn" aria-label="Next page">›</button>
@@ -538,6 +578,17 @@
         <button class="btn" id="promptCancelBtn">Cancel</button>
         <button class="btn primary" id="promptRunBtn">Run</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Quick Page Jump Sheet -->
+  <div class="overlay" id="pageJumpOverlay">
+    <div class="sheet">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h3>Jump to Page</h3>
+        <button type="button" class="btn" id="pageJumpCloseBtn" style="padding:6px 12px;font-size:0.78rem;">Close</button>
+      </div>
+      <div class="page-jump-list" id="pageJumpList"></div>
     </div>
   </div>
 
@@ -617,7 +668,10 @@
         pairOverlay: document.getElementById('pairOverlay'),
         pairReason: document.getElementById('pairReason'),
         tokenInput: document.getElementById('tokenInput'),
-        pairConnectBtn: document.getElementById('pairConnectBtn')
+        pairConnectBtn: document.getElementById('pairConnectBtn'),
+        pageJumpOverlay: document.getElementById('pageJumpOverlay'),
+        pageJumpList: document.getElementById('pageJumpList'),
+        pageJumpCloseBtn: document.getElementById('pageJumpCloseBtn')
       };
 
       let toastTimer = null;
@@ -847,7 +901,9 @@
         if (state.pageIndex >= pages.length) state.pageIndex = 0;
         const page = pages[state.pageIndex];
 
-        el.pageName.textContent = page.name || 'Page';
+        el.pageName.innerHTML = pages.length > 1
+          ? `${escapeHtml(page.name || 'Page')} <span class="page-caret">▾</span>`
+          : escapeHtml(page.name || 'Page');
         el.pageDots.innerHTML = '';
         pages.forEach((p, idx) => {
           const d = document.createElement('button');
@@ -1026,6 +1082,43 @@
           stepPage(dx < 0 ? 1 : -1);
         }
       }, { passive: true });
+
+      function openPageJumpSheet() {
+        const pages = currentPages();
+        if (pages.length < 2) return;
+        if (state.pageLocked) {
+          showToast('Page locked — tap lock icon to unlock');
+          return;
+        }
+        el.pageJumpList.innerHTML = '';
+        pages.forEach((p, idx) => {
+          const preview = (p.tiles || []).slice(0, 4).map(t => t.label).filter(Boolean).join(' · ');
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'page-jump-item' + (idx === state.pageIndex ? ' active' : '');
+          item.innerHTML = `
+            <div style="min-width:0;">
+              <div class="page-jump-name">${escapeHtml(p.name || 'Page')}</div>
+              <div class="page-jump-preview">${escapeHtml(preview)}</div>
+            </div>
+            <span class="page-jump-tag">${idx === state.pageIndex ? 'Active' : '#' + (idx + 1)}</span>
+          `;
+          item.addEventListener('click', () => {
+            state.pageIndex = idx;
+            buzz(8);
+            renderGrid();
+            el.pageJumpOverlay.classList.remove('open');
+          });
+          el.pageJumpList.appendChild(item);
+        });
+        el.pageJumpOverlay.classList.add('open');
+      }
+
+      el.pageName.addEventListener('click', openPageJumpSheet);
+      el.pageJumpCloseBtn.addEventListener('click', () => el.pageJumpOverlay.classList.remove('open'));
+      el.pageJumpOverlay.addEventListener('click', (e) => {
+        if (e.target === el.pageJumpOverlay) el.pageJumpOverlay.classList.remove('open');
+      });
 
       el.lockSwitchBtn.addEventListener('click', () => {
         state.pageLocked = !state.pageLocked;

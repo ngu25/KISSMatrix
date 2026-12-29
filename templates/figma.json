@@ -1,0 +1,102 @@
+{
+  "id": "figma",
+  "name": "Figma Design",
+  "category": "Design",
+  "description": "Frame, text, auto layout, group, zoom to fit, toggle UI, comments, duplicate, and export.",
+  "icon": "pen_tool",
+  "order": 40,
+  "tags": ["figma", "design", "ui", "ux", "layout", "vector"],
+  "matchApps": ["Figma.exe"],
+  "tiles": [
+    {
+      "id": "fig_t1",
+      "label": "Frame",
+      "subtitle": "F",
+      "iconType": "svg",
+      "icon": "grid",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["f"] }
+    },
+    {
+      "id": "fig_t2",
+      "label": "Text",
+      "subtitle": "T",
+      "iconType": "svg",
+      "icon": "type",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["t"] }
+    },
+    {
+      "id": "fig_t3",
+      "label": "Auto Layout",
+      "subtitle": "Shift + A",
+      "iconType": "svg",
+      "icon": "layers",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["shift", "a"] }
+    },
+    {
+      "id": "fig_t4",
+      "label": "Group",
+      "subtitle": "Ctrl + G",
+      "iconType": "svg",
+      "icon": "plus_square",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "g"] }
+    },
+    {
+      "id": "fig_t5",
+      "label": "Zoom to Fit",
+      "subtitle": "Shift + 1",
+      "iconType": "svg",
+      "icon": "maximize",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["shift", "1"] }
+    },
+    {
+      "id": "fig_t6",
+      "label": "Toggle UI",
+      "subtitle": "Ctrl + \\",
+      "iconType": "svg",
+      "icon": "eye",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "\\"] }
+    },
+    {
+      "id": "fig_t7",
+      "label": "Comment",
+      "subtitle": "C",
+      "iconType": "svg",
+      "icon": "chat",
+      "color": "#f472b6",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["c"] }
+    },
+    {
+      "id": "fig_t8",
+      "label": "Duplicate",
+      "subtitle": "Ctrl + D",
+      "iconType": "svg",
+      "icon": "copy",
+      "color": "#818cf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "d"] }
+    },
+    {
+      "id": "fig_t9",
+      "label": "Export",
+      "subtitle": "Ctrl+Shift+E",
+      "iconType": "svg",
+      "icon": "download",
+      "color": "#fb923c",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "shift", "e"] }
+    }
+  ]
+}

@@ -54,7 +54,8 @@ On first run, `start.bat` / `start.sh` automatically creates a self-contained `.
   - **Launch App** (`code`, `wt`, `chrome`, `slack`, or any `.exe`) & **Close App** (graceful `WM_CLOSE` on active window or target process)
   - **Git Workflows:** `status`, `pull`, `push`, and `commit_push` (with optional phone quick-prompt for commit messages + live `✓`/`✗` toast)
   - **Shell Commands**, **Text Snippets**, **Open URL**, and **Switch Page**
-- **Manual Swipe + Page Lock (Optional Auto-Switch):** Swipe manually between pages on your phone anytime, or tap the **Lock** icon on the phone header to pin the current page and disable swiping. You can also opt in to App-Aware Auto-Switch from Studio's Global Preferences.
+- **Manual Swipe, Quick Page Jump & Page Lock:** Swipe manually between pages on your phone, tap the page name at the bottom for a 1-tap **Jump to Page** sheet, or tap the **Lock** icon to pin the current page. You can also opt in to App-Aware Auto-Switch from Studio's Global Preferences.
+- **Modular Template Library (`+ Templates`):** Click **`+ Templates`** in Studio to search and add ready-made 3×3 layouts for **KiCad EDA**, **VS Code**, **Video Editing** (DaVinci/Premiere), **Figma**, **Meetings**, and **3D CAD** — or click **Pages → Edit → Export JSON** to save any custom page into [`templates/`](templates/README.md) (auto-discovered on next launch with zero code changes).
 - **3 Starter Pages Included:** *General*, *Dev & Git*, and *Media & Web* (auto-created in `config.json` on first launch).
 
 ---

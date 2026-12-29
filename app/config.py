@@ -332,6 +332,59 @@ def _blank_tile(idx: int) -> dict[str, Any]:
     )
 
 
+def validate_tile(t: dict[str, Any], page_id: str, t_idx: int, seen_tile_ids: set[str]) -> dict[str, Any]:
+    """Validate and normalize a single tile dictionary."""
+    if not isinstance(t, dict):
+        t = _blank_tile(t_idx)
+    tile_id = str(t.get("id") or f"{page_id}_t{t_idx + 1}").strip()[:48]
+    if not tile_id or tile_id in seen_tile_ids:
+        tile_id = f"{page_id}_t{t_idx + 1}_{secrets.token_hex(2)}"
+    seen_tile_ids.add(tile_id)
+
+    icon_type = str(t.get("iconType") or "svg")
+    if icon_type not in ("svg", "emoji", "image"):
+        icon_type = "svg"
+    icon_val = str(t.get("icon") or "zap")
+    if icon_type == "image":
+        if not icon_val.startswith(ALLOWED_IMAGE_PREFIXES):
+            icon_type = "svg"
+            icon_val = "zap"
+        elif len(icon_val.encode("utf-8")) > MAX_IMAGE_DATA_URI_BYTES:
+            raise ValueError(f"Custom image on tile '{tile_id}' exceeds 512 KB limit.")
+    else:
+        icon_val = icon_val[:64]
+
+    raw_color = str(t.get("color") or "#38bdf8").strip()
+    color = raw_color if HEX_COLOR_RE.fullmatch(raw_color) else "#38bdf8"
+    action = t.get("action") if isinstance(t.get("action"), dict) else {"type": "hotkey", "keys": []}
+    action_type = str(action.get("type") or "hotkey")
+    allowed_types = {
+        "hotkey",
+        "macro",
+        "media",
+        "launch_app",
+        "close_app",
+        "git_workflow",
+        "shell",
+        "snippet",
+        "open_url",
+        "switch_page",
+    }
+    if action_type not in allowed_types:
+        raise ValueError(f"Unsupported action type '{action_type}' on tile '{tile_id}'.")
+
+    return {
+        "id": tile_id,
+        "label": str(t.get("label") or "").strip()[:32],
+        "subtitle": str(t.get("subtitle") or "").strip()[:32],
+        "iconType": icon_type,
+        "icon": icon_val,
+        "color": color,
+        "holdToConfirm": bool(t.get("holdToConfirm", False)),
+        "action": copy.deepcopy(action),
+    }
+
+
 def validate_and_normalize_config(raw: dict[str, Any]) -> dict[str, Any]:
     """Validate incoming config from Studio and ensure strict 3x3 structure."""
     if not isinstance(raw, dict):
@@ -371,64 +424,17 @@ def validate_and_normalize_config(raw: dict[str, Any]) -> dict[str, Any]:
 
         for t_idx in range(9):
             t = tiles_raw[t_idx] if t_idx < len(tiles_raw) and isinstance(tiles_raw[t_idx], dict) else _blank_tile(t_idx)
-            tile_id = str(t.get("id") or f"{page_id}_t{t_idx + 1}").strip()[:48]
-            if not tile_id or tile_id in seen_tile_ids:
-                tile_id = f"{page_id}_t{t_idx + 1}_{secrets.token_hex(2)}"
-            seen_tile_ids.add(tile_id)
+            tiles.append(validate_tile(t, page_id, t_idx, seen_tile_ids))
 
-            icon_type = str(t.get("iconType") or "svg")
-            if icon_type not in ("svg", "emoji", "image"):
-                icon_type = "svg"
-            icon_val = str(t.get("icon") or "zap")
-            if icon_type == "image":
-                if not icon_val.startswith(ALLOWED_IMAGE_PREFIXES):
-                    icon_type = "svg"
-                    icon_val = "zap"
-                elif len(icon_val.encode("utf-8")) > MAX_IMAGE_DATA_URI_BYTES:
-                    raise ValueError(f"Custom image on tile '{tile_id}' exceeds 512 KB limit.")
-            else:
-                icon_val = icon_val[:64]
-
-            raw_color = str(t.get("color") or "#38bdf8").strip()
-            color = raw_color if HEX_COLOR_RE.fullmatch(raw_color) else "#38bdf8"
-            action = t.get("action") if isinstance(t.get("action"), dict) else {"type": "hotkey", "keys": []}
-            action_type = str(action.get("type") or "hotkey")
-            allowed_types = {
-                "hotkey",
-                "macro",
-                "media",
-                "launch_app",
-                "close_app",
-                "git_workflow",
-                "shell",
-                "snippet",
-                "open_url",
-                "switch_page",
-            }
-            if action_type not in allowed_types:
-                raise ValueError(f"Unsupported action type '{action_type}' on tile '{tile_id}'.")
-
-            tiles.append(
-                {
-                    "id": tile_id,
-                    "label": str(t.get("label") or "").strip()[:32],
-                    "subtitle": str(t.get("subtitle") or "").strip()[:32],
-                    "iconType": icon_type,
-                    "icon": icon_val,
-                    "color": color,
-                    "holdToConfirm": bool(t.get("holdToConfirm", False)),
-                    "action": copy.deepcopy(action),
-                }
-            )
-
-        pages.append(
-            {
-                "id": page_id,
-                "name": name,
-                "matchApps": match_apps,
-                "tiles": tiles,
-            }
-        )
+        page_obj: dict[str, Any] = {
+            "id": page_id,
+            "name": name,
+            "matchApps": match_apps,
+            "tiles": tiles,
+        }
+        if p.get("templateId"):
+            page_obj["templateId"] = str(p["templateId"]).strip()[:48]
+        pages.append(page_obj)
 
     return {"version": 1, "settings": settings, "pages": pages}
 

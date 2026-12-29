@@ -1,0 +1,102 @@
+{
+  "id": "vscode",
+  "name": "VS Code",
+  "category": "Dev",
+  "description": "Command Palette, Quick Open, terminal, format, comment, search, split, and definitions.",
+  "icon": "code",
+  "order": 20,
+  "tags": ["vscode", "code", "ide", "dev", "programming", "editor"],
+  "matchApps": ["Code.exe", "code"],
+  "tiles": [
+    {
+      "id": "vscode_t1",
+      "label": "Cmd Palette",
+      "subtitle": "Ctrl+Shift+P",
+      "iconType": "svg",
+      "icon": "command",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "shift", "p"] }
+    },
+    {
+      "id": "vscode_t2",
+      "label": "Quick Open",
+      "subtitle": "Ctrl + P",
+      "iconType": "svg",
+      "icon": "file_text",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "p"] }
+    },
+    {
+      "id": "vscode_t3",
+      "label": "Terminal",
+      "subtitle": "Ctrl + `",
+      "iconType": "svg",
+      "icon": "terminal",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "`"] }
+    },
+    {
+      "id": "vscode_t4",
+      "label": "Format Doc",
+      "subtitle": "Shift+Alt+F",
+      "iconType": "svg",
+      "icon": "sparkles",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["shift", "alt", "f"] }
+    },
+    {
+      "id": "vscode_t5",
+      "label": "Comment",
+      "subtitle": "Ctrl + /",
+      "iconType": "svg",
+      "icon": "code",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "/"] }
+    },
+    {
+      "id": "vscode_t6",
+      "label": "Find Files",
+      "subtitle": "Ctrl+Shift+F",
+      "iconType": "svg",
+      "icon": "search",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "shift", "f"] }
+    },
+    {
+      "id": "vscode_t7",
+      "label": "Split View",
+      "subtitle": "Ctrl + \\",
+      "iconType": "svg",
+      "icon": "columns",
+      "color": "#818cf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "\\"] }
+    },
+    {
+      "id": "vscode_t8",
+      "label": "Go to Def",
+      "subtitle": "F12",
+      "iconType": "svg",
+      "icon": "arrow_right",
+      "color": "#fb923c",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["f12"] }
+    },
+    {
+      "id": "vscode_t9",
+      "label": "Close Tab",
+      "subtitle": "Ctrl + W",
+      "iconType": "svg",
+      "icon": "x_square",
+      "color": "#fb7185",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "w"] }
+    }
+  ]
+}

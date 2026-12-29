@@ -1,0 +1,102 @@
+{
+  "id": "meetings",
+  "name": "Meetings & Calls",
+  "category": "Meetings",
+  "description": "One-tap mic mute, camera toggle, raise hand, volume, screenshot, and safe Hold-to-Leave.",
+  "icon": "video",
+  "order": 50,
+  "tags": ["meetings", "meet", "zoom", "teams", "call", "mic", "camera", "audio"],
+  "matchApps": ["Zoom.exe", "ms-teams.exe", "Teams.exe"],
+  "tiles": [
+    {
+      "id": "meet_t1",
+      "label": "Mute Mic",
+      "subtitle": "Ctrl + D",
+      "iconType": "svg",
+      "icon": "mic_off",
+      "color": "#fb7185",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "d"] }
+    },
+    {
+      "id": "meet_t2",
+      "label": "Toggle Cam",
+      "subtitle": "Ctrl + E",
+      "iconType": "svg",
+      "icon": "video",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "e"] }
+    },
+    {
+      "id": "meet_t3",
+      "label": "Raise Hand",
+      "subtitle": "Ctrl+Alt+H",
+      "iconType": "svg",
+      "icon": "hand",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "alt", "h"] }
+    },
+    {
+      "id": "meet_t4",
+      "label": "Screenshot",
+      "subtitle": "Capture",
+      "iconType": "svg",
+      "icon": "camera",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "screenshot" }
+    },
+    {
+      "id": "meet_t5",
+      "label": "Vol −",
+      "subtitle": "Audio",
+      "iconType": "svg",
+      "icon": "vol_down",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "vol_down" }
+    },
+    {
+      "id": "meet_t6",
+      "label": "Mute Audio",
+      "subtitle": "System",
+      "iconType": "svg",
+      "icon": "vol_mute",
+      "color": "#f472b6",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "mute" }
+    },
+    {
+      "id": "meet_t7",
+      "label": "Vol +",
+      "subtitle": "Audio",
+      "iconType": "svg",
+      "icon": "vol_up",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "vol_up" }
+    },
+    {
+      "id": "meet_t8",
+      "label": "Play / Pause",
+      "subtitle": "Media",
+      "iconType": "svg",
+      "icon": "play_pause",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "play_pause" }
+    },
+    {
+      "id": "meet_t9",
+      "label": "Leave Call",
+      "subtitle": "Hold · Alt+F4",
+      "iconType": "svg",
+      "icon": "phone_off",
+      "color": "#ef4444",
+      "holdToConfirm": true,
+      "action": { "type": "hotkey", "keys": ["alt", "f4"] }
+    }
+  ]
+}

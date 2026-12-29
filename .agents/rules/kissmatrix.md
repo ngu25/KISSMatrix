@@ -12,7 +12,9 @@ KISSMatrix (**K**eep **I**t **S**uper **S**imple) turns any smartphone browser (
 - `kissmatrix.py` — CLI entry point (`--host`, `--port`, `--no-open`, `--dry-run`, `--data-dir`), signal handling, graceful `<1 ms` shutdown.
 - `app/server.py` — `aiohttp` HTTP + WebSocket server, strict loopback admin guard, first-frame WS auth, connection caps & rate limiter, `TCP_NODELAY`, security headers, mtime-cached static assets, idle-aware active-window watcher.
 - `app/config.py` — Config schema, OS-agnostic starter 3-page defaults, atomic JSON persistence (`config.json`), 192-bit CSPRNG token auth (`auth.json`), pad config sanitizer.
-- `app/actions.py` — Allowlist-only action dispatcher (10 action types: `hotkey`, `macro`, `media`, `launch_app` with cross-OS `terminal`/`camera` aliases, `close_app`, `git_workflow`, `shell`, `snippet`, `open_url`, `switch_page`).
+- `app/actions.py` — Allowlist-only action dispatcher (10 action types: `hotkey`, `macro` including `close_app`/`launch_app` steps, `media`, `launch_app` with cross-OS `terminal`/`camera`/`kicad` aliases, `close_app`, `git_workflow`, `shell`, `snippet`, `open_url`, `switch_page`).
+- `app/templates.py` — Auto-discovering, mtime-cached modular template library loading `templates/*.json` with full tile validation.
+- `templates/` — Plug-and-play modular template JSON files (`kicad.json`, `vscode.json`, `video_editing.json`, `figma.json`, `meetings.json`, `cad_3d.json`) + `templates/README.md`.
 - `app/os_hid.py` — Native Win32 `ctypes` HID (`SendInput`, `LockWorkStation`, `WM_CLOSE`, `HWND`-cached foreground process) + macOS (`osascript`) and Linux (`xdotool`) adapters.
 - `app/net.py` — TTL-cached LAN interface discovery & crisp `viewBox` SVG QR generator (`segno`).
 - `web/` — Zero-build vanilla HTML/CSS/JS UIs (`pad.html`, `studio.html`, `icons.js`, `manifest.json`).

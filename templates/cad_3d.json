@@ -1,0 +1,116 @@
+{
+  "id": "cad_3d",
+  "name": "3D CAD",
+  "category": "3D CAD",
+  "description": "Iso/Front/Top views, Fit All, wireframe toggle, undo/redo, save, and screenshot for FreeCAD.",
+  "icon": "box",
+  "order": 60,
+  "tags": ["cad", "freecad", "3d", "fusion", "mechanical", "modeling"],
+  "matchApps": ["FreeCAD.exe", "Fusion360.exe", "blender.exe"],
+  "tiles": [
+    {
+      "id": "cad_t1",
+      "label": "Iso View",
+      "subtitle": "0",
+      "iconType": "svg",
+      "icon": "box",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["0"] }
+    },
+    {
+      "id": "cad_t2",
+      "label": "Front View",
+      "subtitle": "1",
+      "iconType": "svg",
+      "icon": "monitor",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["1"] }
+    },
+    {
+      "id": "cad_t3",
+      "label": "Top View",
+      "subtitle": "2",
+      "iconType": "svg",
+      "icon": "layers",
+      "color": "#818cf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["2"] }
+    },
+    {
+      "id": "cad_t4",
+      "label": "Fit All",
+      "subtitle": "V → F",
+      "iconType": "svg",
+      "icon": "maximize",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "kind": "hotkey", "keys": ["v"] },
+          { "kind": "delay", "ms": 80 },
+          { "kind": "hotkey", "keys": ["f"] }
+        ]
+      }
+    },
+    {
+      "id": "cad_t5",
+      "label": "Wireframe",
+      "subtitle": "V → 3",
+      "iconType": "svg",
+      "icon": "grid",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "kind": "hotkey", "keys": ["v"] },
+          { "kind": "delay", "ms": 80 },
+          { "kind": "hotkey", "keys": ["3"] }
+        ]
+      }
+    },
+    {
+      "id": "cad_t6",
+      "label": "Undo",
+      "subtitle": "Ctrl + Z",
+      "iconType": "svg",
+      "icon": "rotate_ccw",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "z"] }
+    },
+    {
+      "id": "cad_t7",
+      "label": "Redo",
+      "subtitle": "Ctrl + Y",
+      "iconType": "svg",
+      "icon": "rotate_cw",
+      "color": "#fb923c",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "y"] }
+    },
+    {
+      "id": "cad_t8",
+      "label": "Save",
+      "subtitle": "Ctrl + S",
+      "iconType": "svg",
+      "icon": "save",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "s"] }
+    },
+    {
+      "id": "cad_t9",
+      "label": "Screenshot",
+      "subtitle": "Capture",
+      "iconType": "svg",
+      "icon": "camera",
+      "color": "#f472b6",
+      "holdToConfirm": false,
+      "action": { "type": "media", "command": "screenshot" }
+    }
+  ]
+}

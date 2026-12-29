@@ -22,6 +22,7 @@ from aiohttp import WSCloseCode, WSMsgType, web
 
 from app import __version__, actions, net, os_hid
 from app.config import AuthStore, ConfigStore, default_config, sanitize_config_for_pad
+from app.templates import TemplateLibrary
 
 LOOPBACK_ADDRS = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -142,18 +143,21 @@ class KISSMatrixServer:
         *,
         data_dir: Path,
         web_dir: Path,
+        templates_dir: Path | None = None,
         port: int = 8765,
         dry_run: bool = False,
         enable_window_watcher: bool = True,
     ) -> None:
         self.data_dir = data_dir
         self.web_dir = web_dir
+        self.templates_dir = templates_dir or (web_dir.parent / "templates")
         self.port = port
         self.dry_run = dry_run
         self.enable_window_watcher = enable_window_watcher
 
         self.config_store = ConfigStore(data_dir / "config.json")
         self.auth_store = AuthStore(data_dir / "auth.json")
+        self.template_library = TemplateLibrary(self.templates_dir)
 
         self.phone_sockets: set[web.WebSocketResponse] = set()
         self.studio_sockets: set[web.WebSocketResponse] = set()
@@ -209,6 +213,7 @@ class KISSMatrixServer:
         app.router.add_get("/studio", self.handle_studio_html)
         app.router.add_get("/ws/studio", self.handle_studio_ws)
         app.router.add_get("/api/admin/state", self.handle_admin_state)
+        app.router.add_get("/api/admin/templates", self.handle_admin_templates)
         app.router.add_put("/api/admin/config", self.handle_admin_save_config)
         app.router.add_post("/api/admin/reset", self.handle_admin_reset)
         app.router.add_post("/api/admin/rotate-token", self.handle_admin_rotate_token)
@@ -395,6 +400,7 @@ class KISSMatrixServer:
                 "version": __version__,
                 "hostname": self.hostname,
                 "config": self.config_store.data,
+                "templates": self.template_library.list_templates(),
                 "pairing": pairing,
                 "connectedPhones": len(self.phone_sockets),
                 "activeProcess": self.active_process,
@@ -402,6 +408,13 @@ class KISSMatrixServer:
                 "recentApps": list(self.recent_apps),
                 "auditLog": list(self.audit_log),
             },
+            headers={"Cache-Control": "no-store"},
+        )
+
+    async def handle_admin_templates(self, request: web.Request) -> web.Response:
+        _require_loopback(request)
+        return web.json_response(
+            {"ok": True, "templates": self.template_library.list_templates()},
             headers={"Cache-Control": "no-store"},
         )
 

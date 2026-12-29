@@ -168,8 +168,136 @@
     }
     .page-settings-drawer.open { display: flex; }
 
-    /* Pages List */
-    .page-list { display: flex; flex-direction: column; gap: 5px; }
+    /* Pages List (bounded scroll so Pair Phone always stays above the fold) */
+    .pages-card { position: relative; }
+    .page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    /* Searchable Template Library Popover */
+    .tpl-popover {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      width: 348px;
+      max-width: calc(100vw - 36px);
+      background: #141923;
+      border: 1px solid #303c52;
+      border-radius: 14px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 45;
+    }
+    .tpl-popover.open { display: flex; }
+    .tpl-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tpl-pop-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .tpl-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tpl-cat {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #2b3549;
+      background: #10141d;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tpl-cat:hover { border-color: #475569; color: var(--text); }
+    .tpl-cat.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+    }
+    .tpl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .tpl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: #0e121a;
+      border: 1px solid #202838;
+    }
+    .tpl-row:hover { border-color: #334155; }
+    .tpl-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tpl-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #161c29;
+      border: 1px solid #263145;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tpl-icon svg { width: 15px; height: 15px; }
+    .tpl-meta { min-width: 0; flex: 1; }
+    .tpl-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tpl-name { font-size: 0.83rem; font-weight: 650; color: var(--text); }
+    .tpl-cat-tag {
+      font-size: 0.64rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #1b2232;
+      color: #94a3b8;
+    }
+    .tpl-keys {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn.added {
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.12);
+    }
     .page-item {
       display: flex;
       align-items: center;
@@ -474,7 +602,7 @@
 
     .macro-step {
       display: grid;
-      grid-template-columns: 92px 1fr 28px;
+      grid-template-columns: 102px 1fr 28px;
       gap: 6px;
       align-items: center;
     }
@@ -554,13 +682,23 @@
   <main class="workspace">
     <!-- Left Column: Pages + Compact Pairing + Global Settings (fits in initial viewport) -->
     <div class="col">
-      <section class="card" style="padding:12px 14px;gap:9px;">
+      <section class="card pages-card" style="padding:12px 14px;gap:9px;">
         <div class="card-head">
           <h2 class="card-title">Pages</h2>
           <div style="display:flex;gap:5px;">
-            <button class="btn sm" id="togglePageEditBtn" title="Rename page, set auto-switch apps, or delete page">Edit</button>
-            <button class="btn sm" id="addPageBtn">+ Add</button>
+            <button class="btn sm" id="togglePageEditBtn" title="Rename page, set auto-switch apps, export JSON, or delete page">Edit</button>
+            <button class="btn sm" id="templatesBtn" style="border-color:rgba(56,189,248,0.45);color:#bae6fd;" title="Browse & search modular shortcut templates">+ Templates</button>
+            <button class="btn sm" id="addPageBtn" title="Add blank 3x3 page">+</button>
           </div>
+        </div>
+        <div class="tpl-popover" id="templatePopover" role="dialog" aria-label="Template Library">
+          <div class="tpl-pop-head">
+            <span class="tpl-pop-title">Template Library</span>
+            <button type="button" class="btn sm" id="closeTemplatesBtn" style="padding:2px 8px;">✕</button>
+          </div>
+          <input type="text" id="templateSearchInput" placeholder="Search tools, categories, or keys...">
+          <div class="tpl-cats" id="templateCats"></div>
+          <div class="tpl-list" id="templateList"></div>
         </div>
         <div class="page-list" id="pageList"></div>
 
@@ -576,7 +714,8 @@
             <div class="chip-row" id="recentAppsChips"></div>
           </div>
 
-          <div style="display:flex;justify-content:flex-end;">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <button class="btn sm" id="exportPageBtn" title="Download this page as a modular templates/*.json file">Export JSON</button>
             <button class="btn sm danger" id="deletePageBtn">Delete Page</button>
           </div>
         </div>
@@ -728,6 +867,8 @@
       const state = {
         config: null,
         pairing: null,
+        templates: [],
+        templateCategory: 'All',
         pageIndex: 0,
         tileIndex: 0,
         dirty: false,
@@ -745,8 +886,15 @@
         saveBtn: document.getElementById('saveBtn'),
         pageList: document.getElementById('pageList'),
         addPageBtn: document.getElementById('addPageBtn'),
+        templatesBtn: document.getElementById('templatesBtn'),
+        templatePopover: document.getElementById('templatePopover'),
+        closeTemplatesBtn: document.getElementById('closeTemplatesBtn'),
+        templateSearchInput: document.getElementById('templateSearchInput'),
+        templateCats: document.getElementById('templateCats'),
+        templateList: document.getElementById('templateList'),
         togglePageEditBtn: document.getElementById('togglePageEditBtn'),
         pageSettingsDrawer: document.getElementById('pageSettingsDrawer'),
+        exportPageBtn: document.getElementById('exportPageBtn'),
         deletePageBtn: document.getElementById('deletePageBtn'),
         pageNameInput: document.getElementById('pageNameInput'),
         matchAppsInput: document.getElementById('matchAppsInput'),
@@ -846,10 +994,12 @@
       function renderPagesList() {
         el.pageList.innerHTML = '';
         const pageIcons = ['layers', 'code', 'music', 'sliders', 'home'];
+        const tplIconMap = {};
+        (state.templates || []).forEach(t => { if (t.id && t.icon) tplIconMap[t.id] = t.icon; });
         state.config.pages.forEach((p, idx) => {
           const item = document.createElement('div');
           item.className = 'page-item' + (idx === state.pageIndex ? ' active' : '');
-          const iconName = pageIcons[idx % pageIcons.length];
+          const iconName = (p.templateId && tplIconMap[p.templateId]) || pageIcons[idx % pageIcons.length];
           item.innerHTML = `
             <div class="page-item-left">
               <span class="page-item-icon">${renderSvgIcon(iconName, 'currentColor')}</span>
@@ -873,6 +1023,121 @@
         el.matchAppsInput.value = (page.matchApps || []).join(', ');
         el.deletePageBtn.disabled = state.config.pages.length <= 1;
         el.previewHeading.textContent = `3×3 Preview — ${page.name}`;
+        if (el.templatePopover.classList.contains('open')) renderTemplatePicker();
+      }
+
+      function addPageFromTemplate(tpl) {
+        const pid = `tpl_${tpl.id}_${Date.now().toString(36).slice(-4)}`;
+        const clonedTiles = (tpl.tiles || []).slice(0, 9).map((t, i) => {
+          const copy = JSON.parse(JSON.stringify(t));
+          copy.id = `${pid}_t${i + 1}`;
+          return copy;
+        });
+        while (clonedTiles.length < 9) {
+          const i = clonedTiles.length;
+          clonedTiles.push({
+            id: `${pid}_t${i + 1}`,
+            label: `Key ${i + 1}`,
+            subtitle: 'Unassigned',
+            iconType: 'svg',
+            icon: 'zap',
+            color: SWATCHES[i % SWATCHES.length],
+            holdToConfirm: false,
+            action: { type: 'hotkey', keys: [] }
+          });
+        }
+        state.config.pages.push({
+          id: pid,
+          name: tpl.name,
+          templateId: tpl.id,
+          matchApps: Array.isArray(tpl.matchApps) ? [...tpl.matchApps] : [],
+          tiles: clonedTiles
+        });
+        state.pageIndex = state.config.pages.length - 1;
+        state.tileIndex = 0;
+        markDirty();
+        renderAll();
+        // Scroll the active page into view
+        if (el.pageList.lastElementChild) {
+          el.pageList.lastElementChild.scrollIntoView({ block: 'nearest' });
+        }
+        showToast(`Added "${tpl.name}" — Save & Push to sync to phone`, 'ok');
+      }
+
+      function renderTemplatePicker() {
+        const templates = state.templates || [];
+        const cats = ['All', ...Array.from(new Set(templates.map(t => t.category || 'General')))];
+        if (!cats.includes(state.templateCategory)) state.templateCategory = 'All';
+
+        el.templateCats.innerHTML = '';
+        cats.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tpl-cat' + (state.templateCategory === cat ? ' active' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            state.templateCategory = cat;
+            renderTemplatePicker();
+          });
+          el.templateCats.appendChild(btn);
+        });
+
+        const q = el.templateSearchInput.value.trim().toLowerCase();
+        const activeTplIds = new Set((state.config && state.config.pages || []).map(p => p.templateId).filter(Boolean));
+        const filtered = templates.filter(tpl => {
+          if (state.templateCategory !== 'All' && (tpl.category || 'General') !== state.templateCategory) return false;
+          if (!q) return true;
+          const hay = [
+            tpl.name,
+            tpl.category,
+            tpl.description,
+            ...(tpl.tags || []),
+            ...(tpl.matchApps || []),
+            ...(tpl.tiles || []).map(t => `${t.label} ${t.subtitle}`)
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        el.templateList.innerHTML = '';
+        if (!filtered.length) {
+          el.templateList.innerHTML = '<div class="hint-line" style="padding:14px 6px;">No matching templates found.</div>';
+          return;
+        }
+
+        filtered.forEach(tpl => {
+          const alreadyAdded = activeTplIds.has(tpl.id);
+          const keyPreview = (tpl.tiles || []).slice(0, 5).map(t => t.label).filter(Boolean).join(' · ');
+          const row = document.createElement('div');
+          row.className = 'tpl-row';
+          row.innerHTML = `
+            <div class="tpl-row-left">
+              <span class="tpl-icon">${renderSvgIcon(tpl.icon || 'layers', 'currentColor')}</span>
+              <div class="tpl-meta">
+                <div class="tpl-name-line">
+                  <span class="tpl-name">${escapeHtml(tpl.name)}</span>
+                  <span class="tpl-cat-tag">${escapeHtml(tpl.category || 'General')}</span>
+                </div>
+                <div class="tpl-keys" title="${escapeHtml(tpl.description || keyPreview)}">${escapeHtml(keyPreview)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn sm ${alreadyAdded ? 'added' : 'primary'}" data-add-tpl="${escapeHtml(tpl.id)}" title="${alreadyAdded ? 'Already in your pages — click to add another copy' : 'Add this template to your pages'}">
+              ${alreadyAdded ? 'Added ✓' : '+ Add'}
+            </button>
+          `;
+          row.querySelector('[data-add-tpl]').addEventListener('click', () => {
+            addPageFromTemplate(tpl);
+          });
+          el.templateList.appendChild(row);
+        });
+      }
+
+      function toggleTemplatePopover(forceOpen) {
+        const shouldOpen = forceOpen !== undefined ? forceOpen : !el.templatePopover.classList.contains('open');
+        el.templatePopover.classList.toggle('open', shouldOpen);
+        if (shouldOpen) {
+          renderTemplatePicker();
+          setTimeout(() => el.templateSearchInput.focus(), 30);
+        }
       }
 
       function renderPreviewGrid() {
@@ -1178,19 +1443,36 @@
           a.steps.forEach((step, sIdx) => {
             const row = document.createElement('div');
             row.className = 'macro-step';
-            const val = step.kind === 'hotkey' ? (step.keys || []).join('+') : step.kind === 'delay' ? String(step.ms || 100) : (step.text || '');
+            const val =
+              step.kind === 'hotkey' ? (step.keys || []).join('+') :
+              step.kind === 'delay' ? String(step.ms || 100) :
+              step.kind === 'close_app' ? (step.processName || '') :
+              step.kind === 'launch_app' ? (step.target || '') :
+              (step.text || '');
+            const ph =
+              step.kind === 'hotkey' ? 'ctrl+s' :
+              step.kind === 'delay' ? '150' :
+              step.kind === 'close_app' ? 'kicad.exe (blank=active)' :
+              step.kind === 'launch_app' ? 'kicad, code, chrome' :
+              'Text to type';
             row.innerHTML = `
               <select data-kind>
                 <option value="hotkey" ${step.kind === 'hotkey' ? 'selected' : ''}>Hotkey</option>
                 <option value="text" ${step.kind === 'text' ? 'selected' : ''}>Text</option>
                 <option value="delay" ${step.kind === 'delay' ? 'selected' : ''}>Delay ms</option>
+                <option value="close_app" ${step.kind === 'close_app' ? 'selected' : ''}>Close App</option>
+                <option value="launch_app" ${step.kind === 'launch_app' ? 'selected' : ''}>Launch App</option>
               </select>
-              <input type="text" data-val value="${escapeHtml(val)}" placeholder="${step.kind === 'hotkey' ? 'ctrl+s' : step.kind === 'delay' ? '150' : 'Text to type'}">
+              <input type="text" data-val value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}">
               <button type="button" class="btn sm danger" data-del style="padding:4px 0;">×</button>
             `;
             row.querySelector('[data-kind]').addEventListener('change', (e) => {
               const k = e.target.value;
-              a.steps[sIdx] = k === 'hotkey' ? { kind: 'hotkey', keys: [] } : k === 'delay' ? { kind: 'delay', ms: 150 } : { kind: 'text', text: '' };
+              if (k === 'hotkey') a.steps[sIdx] = { kind: 'hotkey', keys: [] };
+              else if (k === 'delay') a.steps[sIdx] = { kind: 'delay', ms: 150 };
+              else if (k === 'close_app') a.steps[sIdx] = { kind: 'close_app', mode: 'process', processName: '' };
+              else if (k === 'launch_app') a.steps[sIdx] = { kind: 'launch_app', target: '', args: [], cwd: '' };
+              else a.steps[sIdx] = { kind: 'text', text: '' };
               markDirty();
               renderActionFields();
             });
@@ -1198,6 +1480,11 @@
               const v = e.target.value;
               if (step.kind === 'hotkey') step.keys = v.split('+').map(x => x.trim().toLowerCase()).filter(Boolean);
               else if (step.kind === 'delay') step.ms = parseInt(v, 10) || 0;
+              else if (step.kind === 'close_app') {
+                step.processName = v.trim();
+                step.mode = step.processName ? 'process' : 'active';
+              }
+              else if (step.kind === 'launch_app') step.target = v.trim();
               else step.text = v;
               markDirty();
             });
@@ -1440,6 +1727,53 @@
         renderPagesList();
       });
 
+      el.templatesBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTemplatePopover();
+      });
+      el.closeTemplatesBtn.addEventListener('click', () => toggleTemplatePopover(false));
+      el.templateSearchInput.addEventListener('input', renderTemplatePicker);
+      document.addEventListener('click', (e) => {
+        if (!el.templatePopover.classList.contains('open')) return;
+        if (!el.templatePopover.contains(e.target) && e.target !== el.templatesBtn) {
+          toggleTemplatePopover(false);
+        }
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.templatePopover.classList.contains('open')) {
+          toggleTemplatePopover(false);
+        }
+      });
+
+      el.exportPageBtn.addEventListener('click', () => {
+        const page = curPage();
+        const slug = (page.name || 'custom_page').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'custom_page';
+        const payload = {
+          id: slug,
+          name: page.name || 'Custom Page',
+          category: 'Custom',
+          description: `Custom KISSMatrix template for ${page.name || slug}.`,
+          icon: 'layers',
+          order: 100,
+          tags: [slug],
+          matchApps: Array.isArray(page.matchApps) ? page.matchApps : [],
+          tiles: (page.tiles || []).slice(0, 9).map((t, i) => ({
+            ...t,
+            id: `${slug}_t${i + 1}`
+          }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${slug}.json — drop into templates/`, 'ok');
+      });
+
       el.addPageBtn.addEventListener('click', () => {
         const idx = state.config.pages.length + 1;
         const pid = `page_${Date.now().toString(36)}`;
@@ -1596,6 +1930,7 @@
         const data = await res.json();
         state.config = data.config;
         state.pairing = data.pairing;
+        state.templates = data.templates || [];
         state.recentApps = data.recentApps || [];
         state.auditLog = data.auditLog || [];
         const n = data.connectedPhones || 0;

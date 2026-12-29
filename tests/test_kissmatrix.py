@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 from app import actions, net, os_hid
 from app.config import AuthStore, ConfigStore, default_config, sanitize_config_for_pad, validate_and_normalize_config
 from app.server import KISSMatrixServer, _require_loopback
+from app.templates import TemplateLibrary
 
 
 class TestKISSMatrixUnit(unittest.TestCase):
@@ -139,6 +140,41 @@ class TestKISSMatrixUnit(unittest.TestCase):
         self.assertEqual(normalized["pages"][0]["tiles"][1]["iconType"], "svg")
         self.assertEqual(normalized["pages"][0]["tiles"][1]["icon"], "zap")
 
+    def test_modular_template_library_and_macro_restart(self) -> None:
+        lib = TemplateLibrary(ROOT / "templates")
+        templates = lib.list_templates()
+        ids = {t["id"] for t in templates}
+        for required in ("kicad", "vscode", "video_editing", "figma", "meetings", "cad_3d"):
+            self.assertIn(required, ids)
+        for tpl in templates:
+            self.assertEqual(len(tpl["tiles"]), 9, f"Template {tpl['id']} must have 9 tiles")
+            for tile in tpl["tiles"]:
+                self.assertRegex(tile["color"], r"^#[0-9a-fA-F]{6}$")
+                self.assertTrue(tile["label"])
+                self.assertIn("type", tile["action"])
+
+        # KiCad Restart tile uses close_app + delay + launch_app macro
+        kicad = next(t for t in templates if t["id"] == "kicad")
+        restart_tile = kicad["tiles"][0]
+        self.assertTrue(restart_tile["holdToConfirm"])
+        res = asyncio.run(actions.execute_tile(restart_tile, dry_run=True))
+        self.assertTrue(res.ok, res.message)
+        self.assertIn("dry-run", res.message.lower())
+
+        # Auto-discovery detects newly dropped JSON files without restart
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            tlib = TemplateLibrary(tdir)
+            self.assertEqual(tlib.list_templates(), [])
+            (tdir / "custom_eda.json").write_text(
+                json.dumps({"id": "custom_eda", "name": "Custom EDA", "category": "Hardware", "tiles": []}),
+                encoding="utf-8",
+            )
+            discovered = tlib.list_templates()
+            self.assertEqual(len(discovered), 1)
+            self.assertEqual(discovered[0]["id"], "custom_eda")
+            self.assertEqual(len(discovered[0]["tiles"]), 9)
+
 
 class TestKISSMatrixServerE2E(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
@@ -180,15 +216,24 @@ class TestKISSMatrixServerE2E(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(r.status, 200)
                 self.assertIn("KISSMatrixIcons", await r.text())
 
-            # 2. Admin state works on loopback
+            # 2. Admin state & templates API work on loopback
             async with session.get(f"{self.base_url}/api/admin/state") as r:
                 self.assertEqual(r.status, 200)
                 state = await r.json()
                 self.assertEqual(len(state["config"]["pages"]), 3)
+                self.assertGreaterEqual(len(state.get("templates", [])), 6)
                 token = state["pairing"]["token"]
+
+            async with session.get(f"{self.base_url}/api/admin/templates") as r:
+                self.assertEqual(r.status, 200)
+                tpl_data = await r.json()
+                self.assertTrue(tpl_data["ok"])
+                self.assertIn("kicad", {t["id"] for t in tpl_data["templates"]})
 
             # 2b. Security: DNS rebinding Host, cross-origin Origin, Sec-Fetch-Site, and missing CSRF header blocked
             async with session.get(f"{self.base_url}/api/admin/state", headers={"Host": "evil.example:8765"}) as r:
+                self.assertEqual(r.status, 403)
+            async with session.get(f"{self.base_url}/api/admin/templates", headers={"Origin": "https://evil.example"}) as r:
                 self.assertEqual(r.status, 403)
             async with session.get(f"{self.base_url}/api/admin/state", headers={"Origin": "https://evil.example"}) as r:
                 self.assertEqual(r.status, 403)

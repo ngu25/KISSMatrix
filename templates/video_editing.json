@@ -1,0 +1,102 @@
+{
+  "id": "video_editing",
+  "name": "Video Editing",
+  "category": "Video",
+  "description": "Timeline transport, razor cut, ripple delete, zoom, markers, and export for DaVinci / Premiere.",
+  "icon": "film",
+  "order": 30,
+  "tags": ["video", "davinci", "resolve", "premiere", "editing", "timeline", "cut"],
+  "matchApps": ["Resolve.exe", "Adobe Premiere Pro.exe", "kdenlive.exe"],
+  "tiles": [
+    {
+      "id": "vid_t1",
+      "label": "Play / Pause",
+      "subtitle": "Space",
+      "iconType": "svg",
+      "icon": "play_pause",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["space"] }
+    },
+    {
+      "id": "vid_t2",
+      "label": "Razor Cut",
+      "subtitle": "Ctrl + B",
+      "iconType": "svg",
+      "icon": "scissors",
+      "color": "#f472b6",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "b"] }
+    },
+    {
+      "id": "vid_t3",
+      "label": "Ripple Del",
+      "subtitle": "Shift + Del",
+      "iconType": "svg",
+      "icon": "trash",
+      "color": "#fb7185",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["shift", "delete"] }
+    },
+    {
+      "id": "vid_t4",
+      "label": "Undo",
+      "subtitle": "Ctrl + Z",
+      "iconType": "svg",
+      "icon": "rotate_ccw",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "z"] }
+    },
+    {
+      "id": "vid_t5",
+      "label": "Zoom In",
+      "subtitle": "Ctrl + =",
+      "iconType": "svg",
+      "icon": "zoom_in",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "="] }
+    },
+    {
+      "id": "vid_t6",
+      "label": "Zoom Out",
+      "subtitle": "Ctrl + -",
+      "iconType": "svg",
+      "icon": "zoom_out",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "-"] }
+    },
+    {
+      "id": "vid_t7",
+      "label": "Add Marker",
+      "subtitle": "M",
+      "iconType": "svg",
+      "icon": "bookmark",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["m"] }
+    },
+    {
+      "id": "vid_t8",
+      "label": "Select Tool",
+      "subtitle": "A",
+      "iconType": "svg",
+      "icon": "arrow_right",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["a"] }
+    },
+    {
+      "id": "vid_t9",
+      "label": "Export",
+      "subtitle": "Ctrl + M",
+      "iconType": "svg",
+      "icon": "download",
+      "color": "#fb923c",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "m"] }
+    }
+  ]
+}

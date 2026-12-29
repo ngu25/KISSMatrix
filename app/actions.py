@@ -146,6 +146,21 @@ def _resolve_cross_platform_alias(target: str) -> str | None:
             if shutil.which(cand):
                 return cand
         return None
+    if key == "kicad":
+        if shutil.which("kicad"):
+            return "kicad"
+        if sys_name == "Windows":
+            # Scan standard KiCad Windows install dirs (newest version first)
+            pf = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad"
+            if pf.is_dir():
+                for ver_dir in sorted(pf.iterdir(), reverse=True):
+                    exe = ver_dir / "bin" / "kicad.exe"
+                    if exe.is_file():
+                        return str(exe)
+            return "kicad"
+        if sys_name == "Darwin":
+            return "KiCad"
+        return "kicad"
     return target
 
 
@@ -290,6 +305,17 @@ def _execute_sync(tile: dict[str, Any], prompt_value: str | None, dry_run: bool)
                 elif kind == "delay":
                     ms = max(0, min(5000, int(step.get("ms", 100))))
                     time.sleep(ms / 1000.0)
+                elif kind == "close_app":
+                    mode = str(step.get("mode") or "process")
+                    pname = str(step.get("processName") or "").strip()
+                    if mode == "process" and pname:
+                        os_hid.close_process_windows(pname)
+                    else:
+                        os_hid.close_active_window()
+                elif kind == "launch_app":
+                    res = _execute_launch_app(step)
+                    if not res.ok:
+                        return res
             return ActionResult(True, f"{label} ({len(steps)} steps)")
 
         if atype == "media":

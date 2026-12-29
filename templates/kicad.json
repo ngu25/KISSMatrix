@@ -1,0 +1,123 @@
+{
+  "id": "kicad",
+  "name": "KiCad EDA",
+  "category": "Hardware / EDA",
+  "description": "Schematic, PCB, DRC/ERC checks, 3D Viewer, quick restart, Google, and VS Code.",
+  "icon": "cpu",
+  "order": 10,
+  "tags": ["kicad", "pcb", "schematic", "eda", "hardware", "electronics", "drc", "erc"],
+  "matchApps": ["kicad.exe", "pcbnew.exe", "eeschema.exe", "kicad"],
+  "tiles": [
+    {
+      "id": "kicad_t1",
+      "label": "Restart KiCad",
+      "subtitle": "Hold · Relaunch",
+      "iconType": "svg",
+      "icon": "refresh",
+      "color": "#fb7185",
+      "holdToConfirm": true,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "kind": "close_app", "mode": "process", "processName": "kicad.exe" },
+          { "kind": "delay", "ms": 1200 },
+          { "kind": "launch_app", "target": "kicad", "args": [], "cwd": "" }
+        ]
+      }
+    },
+    {
+      "id": "kicad_t2",
+      "label": "Symbol Ed.",
+      "subtitle": "Ctrl + L",
+      "iconType": "svg",
+      "icon": "cpu",
+      "color": "#38bdf8",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "l"] }
+    },
+    {
+      "id": "kicad_t3",
+      "label": "Footprint Ed.",
+      "subtitle": "Ctrl + F",
+      "iconType": "svg",
+      "icon": "grid",
+      "color": "#60a5fa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["ctrl", "f"] }
+    },
+    {
+      "id": "kicad_t4",
+      "label": "Run DRC",
+      "subtitle": "PCB Rules",
+      "iconType": "svg",
+      "icon": "check_circle",
+      "color": "#34d399",
+      "holdToConfirm": false,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "kind": "hotkey", "keys": ["alt", "i"] },
+          { "kind": "delay", "ms": 150 },
+          { "kind": "hotkey", "keys": ["d"] }
+        ]
+      }
+    },
+    {
+      "id": "kicad_t5",
+      "label": "Run ERC",
+      "subtitle": "Schem Rules",
+      "iconType": "svg",
+      "icon": "zap",
+      "color": "#2dd4bf",
+      "holdToConfirm": false,
+      "action": {
+        "type": "macro",
+        "steps": [
+          { "kind": "hotkey", "keys": ["alt", "i"] },
+          { "kind": "delay", "ms": 150 },
+          { "kind": "hotkey", "keys": ["e"] }
+        ]
+      }
+    },
+    {
+      "id": "kicad_t6",
+      "label": "3D Viewer",
+      "subtitle": "Alt + 3",
+      "iconType": "svg",
+      "icon": "box",
+      "color": "#a78bfa",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["alt", "3"] }
+    },
+    {
+      "id": "kicad_t7",
+      "label": "Update PCB",
+      "subtitle": "F8",
+      "iconType": "svg",
+      "icon": "layers",
+      "color": "#fbbf24",
+      "holdToConfirm": false,
+      "action": { "type": "hotkey", "keys": ["f8"] }
+    },
+    {
+      "id": "kicad_t8",
+      "label": "Ask Google",
+      "subtitle": "Web Search",
+      "iconType": "svg",
+      "icon": "search",
+      "color": "#fb923c",
+      "holdToConfirm": false,
+      "action": { "type": "open_url", "url": "https://www.google.com" }
+    },
+    {
+      "id": "kicad_t9",
+      "label": "VS Code",
+      "subtitle": "Launch",
+      "iconType": "svg",
+      "icon": "code",
+      "color": "#818cf8",
+      "holdToConfirm": false,
+      "action": { "type": "launch_app", "target": "code", "args": [], "cwd": "" }
+    }
+  ]
+}
